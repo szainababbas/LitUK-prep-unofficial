@@ -1,14 +1,14 @@
-# Life in the UK — practice
+# Life in the UK - practice
 
 A plain practice app for the Life in the UK test. It runs entirely in your browser, there's nothing to install, and there are no ads.
 
-I built this while revising for my own test. Every practice site I tried was covered in ads, and I found them distracting when I was trying to concentrate. So I made something simple to practise with instead, and I'm sharing it here in case it's useful to you too.
+I built this while revising for my own test. Every practice site I tried was covered in ads, and I found them distracting when I was trying to concentrate and I already tried out the official app too. So I made something simple to practise with instead, and I'm sharing it here in case it's useful to you too.
 
 **Try it: https://szainababbas.github.io/LitUK-prep-unofficial/**
 
 ## What it does
 
-- Multiple-choice questions written from the official handbook (3rd edition)
+- Multiple-choice questions written from information in the official handbook (3rd edition)
 - A short explanation and a memory tip after every answer
 - Keeps track of how you're doing, which facts you've got and which are still shaky, saved in your browser
 - Works on your phone
