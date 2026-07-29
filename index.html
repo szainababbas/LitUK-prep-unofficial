@@ -87,8 +87,17 @@ textarea{width:100%;min-height:120px;font-family:ui-monospace,Consolas,monospace
 .hidden{display:none}
 footer{margin-top:26px;font-size:.78rem;color:var(--muted);text-align:center}
 </style>
+<style>
+.sitenav{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;font-size:.78rem;max-width:46rem;margin:0 auto;padding:.55rem max(.85rem,env(safe-area-inset-left));}
+.sitenav a{color:inherit;opacity:.62;text-decoration:none;border:1px solid currentColor;border-radius:99px;padding:.25rem .6rem;}
+.sitenav a:hover{opacity:1}
+.sitenav a[aria-current]{opacity:1;font-weight:600}
+.sitenav .n{opacity:.45;margin-right:.15rem}
+</style>
 </head>
 <body>
+<nav class="sitenav"><span class="n">Life in the UK:</span><a href="./" aria-current="page">Practice quiz</a><a href="timeline.html">History timeline</a><a href="at-a-glance.html">At a glance</a></nav>
+
 <div class="wrap">
 <header>
   <h1>Life in the UK — Practice</h1>

@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Life in the UK — History Timeline</title>
+<style>
+:root{
+  --bg:#fbfaf8; --card:#ffffff; --ink:#1c1b19; --muted:#6b6862; --line:#e5e1da;
+  --rail:#d8d3ca; --chip:#f1eee9; --chipOn:#1c1b19; --chipOnInk:#fbfaf8;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.04);
+}
+/* Derived era colours MUST be declared on the elements that carry --era-h:
+   a var() inside a :root declaration resolves against :root, not the section. */
+section, .chip.era{
+  --eraInk:hsl(var(--era-h,25) 58% 32%);
+  --eraBg:hsl(var(--era-h,25) 58% 96%);
+  --eraLine:hsl(var(--era-h,25) 45% 78%);
+  --eraDot:hsl(var(--era-h,25) 58% 42%);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#141312; --card:#1d1c1a; --ink:#eceae6; --muted:#9d988f; --line:#302e2b;
+    --rail:#3a3733; --chip:#252320; --chipOn:#eceae6; --chipOnInk:#141312;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+  section, .chip.era{
+    --eraInk:hsl(var(--era-h,25) 62% 68%);
+    --eraBg:hsl(var(--era-h,25) 40% 14%);
+    --eraLine:hsl(var(--era-h,25) 35% 32%);
+    --eraDot:hsl(var(--era-h,25) 62% 58%);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  padding-bottom:4rem;
+}
+
+/* ---------- header ---------- */
+header{
+  position:sticky; top:0; z-index:20; background:var(--bg);
+  border-bottom:1px solid var(--line);
+  padding:.7rem 0 .55rem;
+}
+header > *{max-width:46rem; margin-left:auto; margin-right:auto;
+  padding-left:max(.85rem,env(safe-area-inset-left)); padding-right:.85rem}
+.titlebar{display:flex; align-items:baseline; gap:.6rem; flex-wrap:wrap; margin-bottom:.55rem}
+h1{font-size:1.05rem; margin:0; letter-spacing:-.01em}
+.sub{font-size:.78rem; color:var(--muted)}
+.tools{display:flex; gap:.4rem; align-items:center; margin-bottom:.5rem}
+#q{
+  flex:1; min-width:0; font:inherit; font-size:.9rem; padding:.45rem .7rem;
+  border:1px solid var(--line); border-radius:99px; background:var(--card); color:var(--ink);
+}
+#q:focus{outline:2px solid var(--ink); outline-offset:1px}
+.btn{
+  font:inherit; font-size:.78rem; padding:.45rem .7rem; white-space:nowrap;
+  border:1px solid var(--line); border-radius:99px; background:var(--card);
+  color:var(--ink); cursor:pointer;
+}
+.btn:hover{border-color:var(--rail)}
+
+.row{display:flex; gap:.35rem; overflow-x:auto; padding-bottom:.35rem; scrollbar-width:thin}
+.row::-webkit-scrollbar{height:4px}
+.row::-webkit-scrollbar-thumb{background:var(--rail); border-radius:9px}
+.chip{
+  font:inherit; font-size:.76rem; line-height:1; padding:.42rem .68rem; white-space:nowrap;
+  border:1px solid var(--line); border-radius:99px; background:var(--chip);
+  color:var(--ink); cursor:pointer; flex:0 0 auto;
+}
+.chip.era{border-color:var(--eraLine); color:var(--eraInk); background:var(--eraBg); font-weight:600}
+.chip[aria-pressed="true"]{background:var(--chipOn); color:var(--chipOnInk); border-color:var(--chipOn)}
+.chip.key[aria-pressed="true"]{background:#a3202f; border-color:#a3202f; color:#fff}
+.count{font-size:.74rem; color:var(--muted); padding:.15rem 0 0}
+@media (min-width:760px){ .row{flex-wrap:wrap; overflow:visible} }
+
+/* ---------- timeline ---------- */
+main{max-width:46rem; margin:0 auto; padding:.4rem max(.85rem,env(safe-area-inset-left)) 0}
+section{scroll-margin-top:9.5rem}
+.band{
+  display:flex; align-items:baseline; gap:.6rem; flex-wrap:wrap;
+  margin:1.6rem 0 .7rem; padding:.5rem .8rem;
+  background:var(--eraBg); border-left:4px solid var(--eraDot); border-radius:.35rem;
+}
+.band h2{margin:0; font-size:.95rem; color:var(--eraInk); letter-spacing:-.01em}
+.band span{font-size:.75rem; color:var(--muted)}
+
+.spine{position:relative; padding-left:6.9rem}
+.spine::before{
+  content:""; position:absolute; left:6.9rem; top:.4rem; bottom:.4rem; width:2px;
+  background:var(--eraLine); border-radius:2px;
+}
+.ev{margin:0 0 .4rem; position:relative}
+.ev::before{
+  content:""; position:absolute; left:-.34rem; top:.72rem; width:.62rem; height:.62rem;
+  background:var(--eraDot); border:2px solid var(--bg); border-radius:50%; z-index:1;
+}
+.ev[open]::before{box-shadow:0 0 0 3px var(--eraBg)}
+.ev.k::before{width:.8rem; height:.8rem; left:-.43rem; top:.66rem}
+summary{
+  list-style:none; cursor:pointer; padding:.42rem .55rem .42rem .9rem;
+  border-radius:.4rem; display:block; position:relative;
+}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--eraBg)}
+summary:focus-visible{outline:2px solid var(--ink); outline-offset:-2px}
+.yr{
+  position:absolute; left:-6.9rem; width:6.3rem; text-align:right; top:.42rem;
+  font-size:.8rem; font-weight:700; color:var(--eraInk);
+  font-variant-numeric:tabular-nums; letter-spacing:-.01em;
+}
+.ttl{font-size:.94rem}
+.ev.k .ttl{font-weight:600}
+.star{color:#a3202f; font-size:.7rem; vertical-align:.15em; margin-left:.25rem}
+@media (prefers-color-scheme:dark){.star{color:#e06c78}}
+.detail{
+  margin:.15rem 0 .6rem .9rem; padding:.6rem .8rem;
+  background:var(--card); border:1px solid var(--line); border-left:3px solid var(--eraDot);
+  border-radius:.4rem; box-shadow:var(--shadow); font-size:.88rem;
+}
+.detail p{margin:0}
+.tip{
+  margin-top:.5rem; padding-top:.5rem; border-top:1px dashed var(--line);
+  font-size:.84rem; color:var(--muted);
+}
+.tip b{color:var(--ink); font-weight:600}
+.tags{margin-top:.5rem; display:flex; gap:.3rem; flex-wrap:wrap}
+.tag{font-size:.66rem; letter-spacing:.03em; text-transform:uppercase;
+  padding:.16rem .42rem; border-radius:99px; background:var(--chip); color:var(--muted)}
+mark{background:hsl(48 90% 72%); color:#1c1b19; border-radius:2px; padding:0 .1em}
+@media (prefers-color-scheme:dark){mark{background:hsl(48 70% 42%); color:#fff}}
+
+.empty{padding:2.5rem 1rem; text-align:center; color:var(--muted); font-size:.9rem}
+footer{
+  max-width:46rem; margin:2.5rem auto 0; padding:1rem max(.85rem,env(safe-area-inset-left)) 0;
+  border-top:1px solid var(--line); font-size:.76rem; color:var(--muted);
+}
+footer p{margin:.45rem 0}
+[hidden]{display:none !important}
+@media (max-width:430px){
+  .spine{padding-left:4.4rem}
+  .spine::before{left:4.4rem}
+  .yr{left:-4.4rem; width:3.9rem; font-size:.74rem}
+  .ttl{font-size:.9rem}
+}
+</style>
+<style>
+.sitenav{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;font-size:.78rem;max-width:46rem;margin:0 auto;padding:.55rem max(.85rem,env(safe-area-inset-left));}
+.sitenav a{color:inherit;opacity:.62;text-decoration:none;border:1px solid currentColor;border-radius:99px;padding:.25rem .6rem;}
+.sitenav a:hover{opacity:1}
+.sitenav a[aria-current]{opacity:1;font-weight:600}
+.sitenav .n{opacity:.45;margin-right:.15rem}
+</style>
+</head>
+<body>
+<nav class="sitenav"><span class="n">Life in the UK:</span><a href="./">Practice quiz</a><a href="timeline.html" aria-current="page">History timeline</a><a href="at-a-glance.html">At a glance</a></nav>
+
+
+<header>
+  <div class="titlebar">
+    <h1>A Long and Illustrious History</h1>
+    <span class="sub">Life in the UK Test · chapter 3</span>
+  </div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search people, places, events…" autocomplete="off" aria-label="Search the timeline">
+    <button class="btn" id="collapse" type="button">Collapse all</button>
+  </div>
+  <div class="row" id="eras" aria-label="Jump to era"></div>
+  <div class="row" id="filters" aria-label="Filter events"></div>
+  <div class="count" id="count"></div>
+</header>
+
+<main id="out"></main>
+
+<footer>
+  <p><b>Source:</b> <i>Life in the United Kingdom: A Guide for New Residents</i>, 3rd edition — chapter 3, read in full. ★ marks the dates on your Key Facts Cheat Sheet.</p>
+  <p><b>Two entries are newer than the handbook</b> and are marked <i>post-handbook</i>: the 2016 referendum / 2020 EU exit, and the 2022 accession of King Charles III. The official test has been updated for both.</p>
+  <p><b>Note:</b> the handbook puts Stonehenge in the <b>Stone Age</b>, built by the first farmers ~6,000 years ago — not the Bronze Age.</p>
+  <p>Unofficial study aid, not affiliated with the Home Office. Book your test at <a href="https://www.gov.uk/life-in-the-uk-test">gov.uk/life-in-the-uk-test</a>.</p>
+  <p>Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Free to use and share.</p>
+</footer>
+
+<script>
+const ERAS = [
+  {id:"early",    h:22,  name:"Early Britain",       span:"Stone Age – 1066"},
+  {id:"medieval", h:88,  name:"The Middle Ages",     span:"1066 – 1485"},
+  {id:"tudor",    h:155, name:"Tudors & Stuarts",    span:"1485 – 1689"},
+  {id:"global",   h:205, name:"A Global Power",      span:"1689 – 1837"},
+  {id:"victorian",h:250, name:"The Victorians",      span:"1837 – 1901"},
+  {id:"c20",      h:300, name:"The 20th Century",    span:"1901 – 1945"},
+  {id:"modern",   h:352, name:"Britain since 1945",  span:"1945 – today"}
+];
+
+const TAGS = [
+  {id:"key",    label:"★ Dates to know cold"},
+  {id:"monarch",label:"Monarchs"},
+  {id:"war",    label:"Wars & battles"},
+  {id:"law",    label:"Laws & rights"},
+  {id:"people", label:"People & inventions"}
+];
+
+// y = year label · t = title · e = era · g = tags · d = detail · tip = recall hook
+const EVENTS = [
+/* ---------------- EARLY BRITAIN ---------------- */
+{y:"~10,000 yrs ago", t:"Britain cut off from the continent", e:"early", g:[],
+ d:"For much of the Stone Age Britain was joined to Europe by a land bridge, and hunter-gatherers followed herds of deer and horses back and forth. The Channel separated Britain permanently about 10,000 years ago."},
+{y:"~6,000 yrs ago", t:"The first farmers arrive — and build Stonehenge", e:"early", g:["people"],
+ d:"The first farmers probably came from south-east Europe. They built houses, tombs and monuments, including <b>Stonehenge</b> in Wiltshire — probably a gathering place for seasonal ceremonies. <b>Skara Brae</b> on Orkney is the best preserved prehistoric village in northern Europe.",
+ tip:"Stonehenge is <b>Stone Age</b>, not Bronze Age — the name gives it away."},
+{y:"~4,000 yrs ago", t:"The Bronze Age", e:"early", g:[],
+ d:"People learned to make bronze, lived in <b>roundhouses</b> and buried their dead in tombs called <b>round barrows</b>. Skilled metalworkers made tools, ornaments and weapons in bronze and gold."},
+{y:"The Iron Age", t:"Hill forts, Celtic languages and the first British coins", e:"early", g:["people"],
+ d:"Iron tools and weapons; still roundhouses, but grouped into larger settlements and defended <b>hill forts</b> — a fine one survives at <b>Maiden Castle</b>, Dorset. The language was part of the <b>Celtic</b> family, related to languages still spoken in Wales, Scotland and Ireland. They minted the <b>first coins in Britain</b>, some naming Iron Age kings.",
+ tip:"First coins = the beginning of British <i>history</i> (written records)."},
+{y:"55 BC", t:"Julius Caesar invades — and fails", e:"early", g:["war"],
+ d:"Caesar led a Roman invasion of Britain in 55 BC. It was <b>unsuccessful</b>, and Britain stayed outside the Roman Empire for nearly 100 more years.",
+ tip:"Caesar came and went. <b>Claudius</b> came and stayed."},
+{y:"AD 43", t:"Emperor Claudius invades successfully", e:"early", g:["key","war"],
+ d:"Claudius led a new Roman invasion and occupied almost all of Britain despite resistance from British tribes. <b>Boudicca</b>, queen of the Iceni in what is now eastern England, was one leader who fought back — there is a statue of her on <b>Westminster Bridge</b>.",
+ tip:"<b>43</b> — Claudius. Boudicca lost, but got the statue."},
+{y:"AD 122ish", t:"Hadrian's Wall", e:"early", g:[],
+ d:"Areas of what is now Scotland were <b>never conquered</b>. Emperor Hadrian built a wall across northern England to keep out the <b>Picts</b> (ancestors of the Scottish people), with forts including <b>Housesteads</b> and <b>Vindolanda</b>. It is a UNESCO World Heritage Site.",
+ tip:"Hadrian's Wall keeps out the <b>Picts</b> — not the Scots, not the Celts."},
+{y:"3rd–4th c AD", t:"The first Christian communities", e:"early", g:[],
+ d:"The first Christian communities began to appear in Britain during the 3rd and 4th centuries AD, while the Romans were still here."},
+{y:"AD 43–410", t:"400 years of Roman Britain", e:"early", g:[],
+ d:"The Romans stayed for <b>400 years</b>. They built roads and public buildings, created a structure of law, and introduced new plants and animals."},
+{y:"AD 410", t:"The Roman army leaves", e:"early", g:["key"],
+ d:"The Roman army left to defend other parts of the Empire and <b>never returned</b>.",
+ tip:"43 in, 410 out — the two Roman dates."},
+{y:"from ~AD 450", t:"The Anglo-Saxons", e:"early", g:[],
+ d:"Britain was invaded by the <b>Jutes, Angles and Saxons</b> from northern Europe. Their languages are the basis of modern English. By about <b>AD 600</b> Anglo-Saxon kingdoms were established, mainly in what is now England; the west (much of Wales) and Scotland stayed free of Anglo-Saxon rule. One king was buried with treasure, armour and a whole ship at <b>Sutton Hoo</b> in Suffolk."},
+{y:"AD 597ish", t:"Christian missionaries: Patrick, Columba, Augustine", e:"early", g:["people"],
+ d:"<b>St Patrick</b> — from Ireland, became patron saint of Ireland. <b>St Columba</b> — founded a monastery on <b>Iona</b>, off Scotland. <b>St Augustine</b> — led missionaries from Rome, spread Christianity in the south, and became the <b>first Archbishop of Canterbury</b>.",
+ tip:"Augustine = <b>A</b>rchbishop. Columba = <b>C</b>olumba on Iona."},
+{y:"AD 789", t:"The Vikings arrive", e:"early", g:["war"],
+ d:"The Vikings came from <b>Denmark, Norway and Sweden</b>, first raiding coastal towns for goods and slaves, then settling in eastern England and Scotland. The area they settled was known as the <b>Danelaw</b> — place names like Grimsby and Scunthorpe come from Viking languages.",
+ tip:"789 — Vikings. Denmark, Norway, <b>Sweden</b> (people forget Sweden)."},
+{y:"AD 871–899", t:"King Alfred the Great defeats the Vikings", e:"early", g:["monarch","war"],
+ d:"The Anglo-Saxon kingdoms in England united under <b>King Alfred the Great</b>, who defeated the Vikings. Many Viking settlers stayed, mixed with local communities, and some converted to Christianity."},
+{y:"AD 1016", t:"Cnut — the first Danish king of England", e:"early", g:["monarch"],
+ d:"Anglo-Saxon kings continued to rule England apart from a short period of Danish kings. The first was <b>Cnut</b>, also called Canute."},
+{y:"AD 843ish", t:"Kenneth MacAlpin and the name 'Scotland'", e:"early", g:["monarch"],
+ d:"In the north, the threat of Viking attack pushed people to unite under one king, <b>Kenneth MacAlpin</b>. The term <b>Scotland</b> began to be used for that country."},
+{y:"1066", t:"The Norman Conquest — Battle of Hastings", e:"early", g:["key","war","monarch"],
+ d:"<b>William, Duke of Normandy</b> defeated <b>Harold</b>, the Saxon king of England, at the <b>Battle of Hastings</b>. Harold was killed; William became <b>William the Conqueror</b>. It is commemorated in the <b>Bayeux Tapestry</b> (nearly 70 metres long, still in France). This was the <b>last successful foreign invasion of England</b>.",
+ tip:"The one date everybody knows — and the <b>last</b> successful invasion. Nothing after this counts."},
+{y:"1086", t:"The Domesday Book", e:"early", g:["key"],
+ d:"William sent people all over England to list every town and village, who lived there, who owned the land and what animals they had. The <b>Domesday Book</b> still exists and shows what society looked like just after the Conquest.",
+ tip:"<b>Domesday</b> = William's stock-take of England."},
+
+/* ---------------- THE MIDDLE AGES ---------------- */
+{y:"AD 476–1485", t:"What the Middle Ages covers", e:"medieval", g:[],
+ d:"Broadly, the Middle Ages (or medieval period) spans a thousand years from the end of the Roman Empire in <b>AD 476</b> to <b>1485</b>. It was a time of <b>almost constant war</b>."},
+{y:"by 1200", t:"The English rule 'the Pale' in Ireland", e:"medieval", g:[],
+ d:"Ireland began the Middle Ages an independent country. English troops came to help the Irish king and stayed to build settlements. By 1200 the English ruled an area around Dublin known as <b>the Pale</b>.",
+ tip:"'Beyond the pale' — outside the bit the English controlled."},
+{y:"1215", t:"Magna Carta", e:"medieval", g:["key","law","monarch"],
+ d:"<b>King John</b> was forced by his noblemen to agree a charter of rights — <b>Magna Carta</b>, 'the Great Charter'. It established that <b>even the king is subject to the law</b>, protected the rights of the nobility, and restricted the king's power to collect taxes or change laws without involving his noblemen.",
+ tip:"Bad King John, 1215. The idea that the king is <b>not above the law</b>."},
+{y:"1284", t:"Statute of Rhuddlan — Wales annexed", e:"medieval", g:["law"],
+ d:"<b>King Edward I</b> introduced the Statute of Rhuddlan, which annexed Wales to the Crown of England. Huge castles including <b>Conwy</b> and <b>Caernarvon</b> were built to hold that power. The last Welsh rebellions were defeated by the middle of the 15th century."},
+{y:"1314", t:"Battle of Bannockburn", e:"medieval", g:["key","war"],
+ d:"The Scots, led by <b>Robert the Bruce</b>, defeated the English at <b>Bannockburn</b>. Scotland remained unconquered by the English.",
+ tip:"Wales annexed (1284), Scotland <b>not</b> (1314). The English went 1 for 2."},
+{y:"1337–1453", t:"The Hundred Years War", e:"medieval", g:["war"],
+ d:"A long war with France — which actually lasted <b>116 years</b>. The English largely left France in the <b>1450s</b>. English kings also sent knights on the <b>Crusades</b>, in which European Christians fought for control of the Holy Land.",
+ tip:"The Hundred Years War lasted <b>116</b> years. Classic trick question."},
+{y:"1415", t:"Battle of Agincourt", e:"medieval", g:["war"],
+ d:"One of the most famous battles of the Hundred Years War: <b>King Henry V's</b> vastly outnumbered English army defeated the French."},
+{y:"1348", t:"The Black Death", e:"medieval", g:["key"],
+ d:"A disease, probably a form of plague, killed <b>one third of the population of England</b> and a similar proportion in Scotland and Wales — one of the worst disasters ever to strike Britain. Afterwards there were labour shortages, peasants demanded higher wages, new social classes appeared including the <b>gentry</b>, and people moved to towns, creating a strong <b>middle class</b>.",
+ tip:"<b>One third</b> died — and it accidentally <b>helped</b> ordinary workers, who could then demand more."},
+{y:"Middle Ages", t:"Feudalism and the serfs", e:"medieval", g:[],
+ d:"The Normans used <b>feudalism</b>: the king gave land to his lords in return for help in war, and landowners had to send men to the army. Most peasants were <b>serfs</b> — they farmed a small area of their lord's land, had to work for him, and could not move away. The same system developed in southern Scotland; in northern Scotland and Ireland land was owned by <b>clans</b>."},
+{y:"Middle Ages", t:"Parliament splits into two Houses", e:"medieval", g:["law"],
+ d:"Parliament grew out of the king's council of advisers. It divided into two Houses: nobility, great landowners and bishops in the <b>House of Lords</b>; knights (smaller landowners) and wealthy townspeople elected to the <b>House of Commons</b>. Only a small part of the population could vote. Scotland's Parliament had <b>three Estates</b>: lords, commons and clergy.",
+ tip:"Scotland had <b>three</b> Estates, England had <b>two</b> Houses."},
+{y:"Middle Ages", t:"Common law and independent judges", e:"medieval", g:["law"],
+ d:"The principle that <b>judges are independent of government</b> began here. In England judges developed <b>common law</b> by precedence — following previous decisions — and tradition. In Scotland laws were <b>codified</b>: written down."},
+{y:"by 1400", t:"English becomes the official language", e:"medieval", g:["people"],
+ d:"Norman French (the rulers) and Anglo-Saxon (the peasants) gradually merged into one English language — 'park' and 'beauty' come from French, 'apple', 'cow' and 'summer' from Anglo-Saxon. By 1400 official documents were written in English and it was the preferred language of the royal court and Parliament."},
+{y:"~1400", t:"Chaucer's Canterbury Tales — and Caxton's printing press", e:"medieval", g:["people"],
+ d:"<b>Geoffrey Chaucer</b> wrote a series of poems in English about pilgrims travelling to Canterbury telling each other stories — <b>The Canterbury Tales</b>. It was one of the first books printed by <b>William Caxton</b>, the first person in England to print books using a printing press. In Scotland, <b>John Barbour</b> wrote <i>The Bruce</i> in the Scots language about Bannockburn.",
+ tip:"<b>Chaucer</b> wrote it, <b>Caxton</b> printed it."},
+{y:"Middle Ages", t:"Castles, cathedrals and stained glass", e:"medieval", g:[],
+ d:"Castles were built across Britain and Ireland for defence — <b>Windsor</b> and <b>Edinburgh</b> are still in use. Great cathedrals such as <b>Lincoln</b> were built, several with stained glass telling Bible stories; the glass at <b>York Minster</b> is a famous example. England was an important trading nation and <b>wool</b> was a major export, drawing skilled workers from France, Germany, Italy and Holland."},
+{y:"1455–1485", t:"The Wars of the Roses", e:"medieval", g:["key","war"],
+ d:"A civil war over who should be king, fought between the <b>House of Lancaster</b> (red rose) and the <b>House of York</b> (white rose).",
+ tip:"<b>Lan</b>caster = <b>red</b>. York = white. Both roses end up in the Tudor rose."},
+{y:"1485", t:"Battle of Bosworth Field — the Tudors begin", e:"medieval", g:["key","war","monarch"],
+ d:"The Wars of the Roses ended at <b>Bosworth Field</b>. <b>King Richard III</b> of York was killed and <b>Henry Tudor</b> of Lancaster became <b>King Henry VII</b>. He married Richard's niece, <b>Elizabeth of York</b>, uniting the two families. The Tudor symbol is a <b>red rose with a white rose inside it</b>.",
+ tip:"1485: Bosworth — the war ends and the Tudors start, same date."},
+
+/* ---------------- TUDORS AND STUARTS ---------------- */
+{y:"1485–1509", t:"Henry VII secures the throne", e:"tudor", g:["monarch"],
+ d:"Henry VII strengthened central administration, <b>reduced the power of the nobles</b>, and was thrifty — he built up the monarchy's financial reserves. His son Henry VIII continued centralising power."},
+{y:"1509–1547", t:"Henry VIII", e:"tudor", g:["key","monarch"],
+ d:"King of England from <b>21 April 1509</b> until his death on <b>28 January 1547</b>. Famous for two things: <b>breaking away from the Church of Rome</b>, and <b>marrying six times</b>.",
+ tip:"Two facts carry Henry VIII: <b>Church of England</b> and <b>six wives</b>."},
+{y:"1509–1547", t:"The six wives of Henry VIII", e:"tudor", g:["monarch"],
+ d:"<b>1. Catherine of Aragon</b> — Spanish princess; one surviving child, <b>Mary</b>; divorced.<br><b>2. Anne Boleyn</b> — English; one daughter, <b>Elizabeth</b>; executed at the Tower of London.<br><b>3. Jane Seymour</b> — gave Henry his son <b>Edward</b>; died shortly after the birth.<br><b>4. Anne of Cleves</b> — German princess, political marriage; divorced soon after.<br><b>5. Catherine Howard</b> — cousin of Anne Boleyn; executed.<br><b>6. Catherine Parr</b> — a widow who married him late and <b>survived him</b>.",
+ tip:"<b>Divorced, beheaded, died — divorced, beheaded, survived.</b> The three mothers give you the three next monarchs: Mary, Elizabeth, Edward."},
+{y:"1534", t:"The Church of England is created", e:"tudor", g:["key","law"],
+ d:"Henry needed the <b>Pope's</b> approval to divorce Catherine of Aragon. When the Pope refused, Henry established the <b>Church of England</b>, in which the <b>king, not the Pope</b>, appoints bishops and orders how people worship."},
+{y:"16th century", t:"The Reformation", e:"tudor", g:[],
+ d:"A Europe-wide movement against the authority of the Pope and the practices of the Roman Catholic Church. <b>Protestants</b> formed their own churches: they read the Bible in <b>their own languages instead of Latin</b>, did not pray to saints or at shrines, and believed a person's own relationship with God mattered more than the authority of the Church. In <b>Ireland</b>, attempts to impose Protestantism led to rebellion and brutal fighting."},
+{y:"1536–1543", t:"Wales formally united with England", e:"tudor", g:["law"],
+ d:"During Henry VIII's reign, the <b>Act for the Government of Wales</b> formally united Wales with England. Wales sent representatives to the House of Commons and the Welsh legal system was reformed. Henry VIII also took the title <b>'King of Ireland'</b>."},
+{y:"1547–1553", t:"Edward VI — strongly Protestant", e:"tudor", g:["monarch"],
+ d:"Henry's son, strongly Protestant. During his reign the <b>Book of Common Prayer</b> was written for the Church of England — a version is still used in some churches today. He died aged <b>15</b> after ruling just over six years."},
+{y:"1553–1558", t:"Mary I — 'Bloody Mary'", e:"tudor", g:["monarch"],
+ d:"Edward's half-sister, a devout <b>Catholic</b> who <b>persecuted Protestants</b> — hence the nickname. She also died after a short reign."},
+{y:"1558–1603", t:"Elizabeth I", e:"tudor", g:["key","monarch"],
+ d:"A <b>Protestant</b> who re-established the Church of England as the official Church. Everyone had to attend their local church, but <b>she did not ask about people's real beliefs</b> — she found a balance between Catholics and extreme Protestants and avoided serious religious conflict. One of the most popular monarchs in English history.",
+ tip:"Elizabeth's trick: enforce the <b>outward</b> form, don't interrogate belief."},
+{y:"1560", t:"The Reformation in Scotland", e:"tudor", g:["law"],
+ d:"The predominantly Protestant <b>Scottish Parliament</b> abolished the authority of the Pope in Scotland and made Roman Catholic services illegal. A Protestant <b>Church of Scotland</b> with an elected leadership was established — but unlike in England, this was <b>not a state Church</b>.",
+ tip:"England's church = state church. Scotland's = <b>not</b> a state church."},
+{y:"1542–1587", t:"Mary, Queen of Scots", e:"tudor", g:["monarch"],
+ d:"<b>Mary Stuart</b> was a Catholic, queen at <b>one week old</b>, and spent much of her childhood in France. When her husband was murdered she was suspected of involvement and fled to England. She gave her throne to her Protestant son, <b>James VI of Scotland</b>. She was Elizabeth I's <b>cousin</b>, but Elizabeth suspected her of wanting the English throne and kept her prisoner for <b>20 years</b> before having her executed for plotting.",
+ tip:"Cousin, not sister. Prisoner <b>20 years</b>, then executed."},
+{y:"1588", t:"The Spanish Armada is defeated", e:"tudor", g:["key","war"],
+ d:"Spain sent a large fleet to conquer England and restore Catholicism; the English defeated it. <b>Sir Francis Drake</b>, one of the commanders, was a founder of England's naval tradition — his ship the <b>Golden Hind</b> was one of the first to circumnavigate the world. English settlers first began to colonise the eastern coast of America in Elizabeth's time.",
+ tip:"1588 — the year Elizabeth became <i>really</i> popular."},
+{y:"1564–1616", t:"William Shakespeare", e:"tudor", g:["key","people"],
+ d:"Born in <b>Stratford-upon-Avon</b>, a playwright and actor. Famous plays: <i>A Midsummer Night's Dream</i>, <i>Hamlet</i>, <i>Macbeth</i>, <i>Romeo and Juliet</i>. He was one of the first to portray <b>ordinary Englishmen and women</b>, not just kings and queens, and invented many words still used today. The <b>Globe Theatre</b> in London is a modern copy of the theatres his plays were first performed in.<br><br>Lines often quoted: 'Once more unto the breach' (<i>Henry V</i>) · 'To be or not to be' (<i>Hamlet</i>) · 'A rose by any other name' (<i>Romeo and Juliet</i>) · 'All the world's a stage' (<i>As You Like It</i>) · 'The darling buds of May' (<i>Sonnet 18</i>)."},
+{y:"1603", t:"Union of the Crowns — James VI becomes James I", e:"tudor", g:["key","monarch"],
+ d:"Elizabeth I never married and had no children. When she died in 1603 her heir was <b>James VI of Scotland</b>, who became <b>King James I</b> of England, Wales and Ireland — but <b>Scotland remained a separate country</b>. His reign produced the <b>King James Version</b> of the Bible, still used in many Protestant churches.",
+ tip:"1603 = <b>one king, two countries</b>. The countries don't join until 1707."},
+{y:"1605", t:"The Gunpowder Plot", e:"tudor", g:["key"],
+ d:"<b>Guy Fawkes</b> and a group of Catholic conspirators tried to blow up the Houses of Parliament and kill James I. The plot failed and is remembered every year on <b>Bonfire Night, 5 November</b>, with fireworks.",
+ tip:"'Remember, remember the fifth of November.' The rhyme <i>is</i> the answer."},
+{y:"1600s", t:"The plantations of Ulster", e:"tudor", g:[],
+ d:"Ireland was almost completely Catholic and many opposed rule by the Protestant government in England. The English government encouraged Scottish and English Protestants to settle in <b>Ulster</b>, taking land from Catholic landholders. These settlements were called <b>plantations</b>, and had serious long-term consequences for England, Scotland and Ireland."},
+{y:"1603–1642", t:"The Divine Right of Kings", e:"tudor", g:["monarch"],
+ d:"<b>James I</b> and his son <b>Charles I</b> both believed in the <b>'Divine Right of Kings'</b> — that the king was appointed directly by God and should be able to act without Parliament's approval. Charles ruled without Parliament for <b>11 years</b>, raising money other ways, until trouble in Scotland forced him to recall it in <b>1640</b>. Many in that Parliament were <b>Puritans</b>, who disliked his religious reforms and refused him money."},
+{y:"1642", t:"The English Civil War begins", e:"tudor", g:["key","war"],
+ d:"Charles I entered the House of Commons to arrest five parliamentary leaders — they had been warned and were not there. <b>No monarch has set foot in the Commons since.</b> War could not be avoided. The country split into the <b>Cavaliers</b> (king) and the <b>Roundheads</b> (Parliament).",
+ tip:"Cavaliers = <b>C</b>rown. Roundheads = the other lot."},
+{y:"1644–1646", t:"Parliament wins the war", e:"tudor", g:["war"],
+ d:"The king's army was defeated at the Battles of <b>Marston Moor</b> and <b>Naseby</b>. By <b>1646</b> Parliament had clearly won, and Charles was held prisoner by the parliamentary army."},
+{y:"1649", t:"Charles I is executed — Britain becomes a republic", e:"tudor", g:["key","monarch"],
+ d:"Charles refused to reach any agreement with Parliament and was <b>executed in 1649</b>. England declared itself a <b>republic, called the Commonwealth</b>, with no monarch. The army was in control.",
+ tip:"<b>1649</b> — the only time in history England had no monarch."},
+{y:"1649–1658", t:"Oliver Cromwell, Lord Protector", e:"tudor", g:["key","people"],
+ d:"Cromwell was sent to <b>Ireland</b>, where a revolt begun in <b>1641</b> continued — he established the English Parliament's authority with such violence that he <b>remains a controversial figure in Ireland today</b>. The Scots declared Charles I's son king; Cromwell defeated his army at the Battles of <b>Dunbar</b> and <b>Worcester</b>, and <b>Charles II</b> escaped — famously hiding in an oak tree — and fled to Europe. Cromwell was made <b>Lord Protector</b> and ruled until his death in <b>1658</b>. His son Richard could not control the army or government.",
+ tip:"Britain was a republic for <b>11 years</b> — and without Cromwell it had no idea how to govern itself."},
+{y:"1660", t:"The Restoration — Charles II invited back", e:"tudor", g:["key","monarch"],
+ d:"In <b>May 1660</b> Parliament invited Charles II back from exile in the <b>Netherlands</b>. He was crowned King of England, Wales, Scotland and Ireland, and said he had <b>'no wish to go on his travels again'</b> — he understood he would need to reach agreement with Parliament. The Church of England again became the official Church; both Roman Catholics and Puritans were kept out of power."},
+{y:"1665 & 1666", t:"The Great Plague and the Great Fire of London", e:"tudor", g:[],
+ d:"<b>1665</b>: a major outbreak of plague in London killed thousands, especially in poorer areas. <b>1666</b>: a great fire destroyed much of the city including many churches and <b>St Paul's Cathedral</b>. London was rebuilt with a new St Paul's designed by <b>Sir Christopher Wren</b>. <b>Samuel Pepys</b> wrote about both in a diary that is still read today.",
+ tip:"Plague <b>65</b>, Fire <b>66</b> — in that order, one year apart."},
+{y:"1679", t:"The Habeas Corpus Act", e:"tudor", g:["law"],
+ d:"Latin for <b>'you must present the person in court'</b>. The Act guaranteed that <b>no one could be held prisoner unlawfully</b> — every prisoner has a right to a court hearing. It remains relevant today.",
+ tip:"Habeas corpus = you can't be locked up without a hearing."},
+{y:"1660s", t:"The Royal Society — and Isaac Newton", e:"tudor", g:["people"],
+ d:"Charles II was interested in science; the <b>Royal Society</b> was formed to promote 'natural knowledge' and is the <b>oldest surviving scientific society in the world</b>. Early members included <b>Sir Edmund Halley</b>, who predicted the return of the comet now named after him, and <b>Sir Isaac Newton (1643–1727)</b> — his <i>Principia Mathematica</i> showed how <b>gravity</b> applied to the whole universe, and he discovered that <b>white light is made up of the colours of the rainbow</b>.",
+ tip:"Newton: <b>gravity</b> and <b>white light = rainbow</b>."},
+{y:"1685", t:"James II — a Catholic king", e:"tudor", g:["monarch"],
+ d:"Charles II had no legitimate children. His brother became <b>James II</b> of England, Wales and Ireland and <b>James VII of Scotland</b>. A Roman Catholic, he favoured Catholics as army officers against an Act of Parliament, and arrested some Church of England bishops. His heirs were his two Protestant daughters — until his wife had a <b>son</b>, and suddenly the next monarch looked likely to be Catholic."},
+{y:"1688", t:"The Glorious Revolution", e:"tudor", g:["key","monarch"],
+ d:"James II's elder daughter <b>Mary</b> was married to her cousin <b>William of Orange</b>, the Protestant ruler of the Netherlands. In 1688 important Protestants in England asked William to invade and proclaim himself king. There was <b>no resistance</b>; James fled to France. William ruled <b>jointly with Mary</b>. It is called 'Glorious' because there was <b>no fighting in England</b> and because it guaranteed the power of Parliament.",
+ tip:"'Glorious' = <b>bloodless</b> (in England, at least — Ireland was another matter)."},
+{y:"1690", t:"The Battle of the Boyne", e:"tudor", g:["war"],
+ d:"James II tried to regain the throne, invading <b>Ireland</b> with a French army. <b>William defeated him at the Boyne</b> — an event still celebrated by some in Northern Ireland today. William re-conquered Ireland; many restrictions were placed on the Roman Catholic Church there and Irish Catholics could not take part in government."},
+{y:"1689–1692", t:"Killiecrankie, Glencoe and the Jacobites", e:"tudor", g:["war"],
+ d:"An armed rebellion in Scotland supporting James was defeated at <b>Killiecrankie</b>. All Scottish clans had to accept William as king by oath; the <b>MacDonalds of Glencoe</b> were late and were all killed — a massacre that made some Scots distrust the new government. James's supporters became known as <b>Jacobites</b>.",
+ tip:"<b>Jacobite</b> from <i>Jacobus</i>, Latin for James."},
+
+/* ---------------- A GLOBAL POWER ---------------- */
+{y:"1689", t:"The Bill of Rights — constitutional monarchy", e:"global", g:["key","law"],
+ d:"A <b>Declaration of Rights</b> was read at William and Mary's coronation, and the <b>Bill of Rights, 1689</b> confirmed the rights of Parliament and the limits of the king's power. The monarch could no longer raise taxes or administer justice without Parliament. Parliament took control of <b>who could be monarch</b> and declared the monarch must be a <b>Protestant</b>. A new Parliament had to be elected at least every <b>three years</b> (later seven, <b>now five</b>), and the monarch had to ask Parliament each year to renew army and navy funding.",
+ tip:"1688 revolution → <b>1689</b> Bill of Rights. This is where <b>constitutional monarchy</b> starts."},
+{y:"1690s", t:"Whigs and Tories — party politics begins", e:"global", g:[],
+ d:"To govern, the monarch needed ministers who could secure a majority in both Houses. The two main groups were the <b>Whigs</b> and the <b>Tories</b> — the modern <b>Conservative Party</b> is still sometimes called the Tories. This was the beginning of <b>party politics</b>. Only men owning property of a certain value could vote; no women at all. Some seats were <b>pocket boroughs</b> (controlled by one wealthy family) or <b>rotten boroughs</b> (hardly any voters)."},
+{y:"1695", t:"A free press", e:"global", g:["law"],
+ d:"From 1695, newspapers were allowed to operate <b>without a government licence</b>, and increasing numbers began to be published."},
+{y:"1656 & 1680–1720", t:"Jewish and Huguenot arrivals", e:"global", g:[],
+ d:"The <b>first Jews to come to Britain since the Middle Ages</b> settled in London in <b>1656</b>. Between <b>1680 and 1720</b> many <b>Huguenots</b> — French Protestants persecuted for their religion — came to Britain. Many were educated and skilled, working as scientists, in banking, weaving and other crafts."},
+{y:"1707", t:"The Act of Union — the Kingdom of Great Britain", e:"global", g:["key","law"],
+ d:"Queen Anne had no surviving children, creating uncertainty over the succession. The <b>Act of Union</b> — known as the <b>Treaty of Union</b> in Scotland — was agreed in 1707, creating the <b>Kingdom of Great Britain</b>. Scotland was no longer independent but kept its own <b>legal system, education system and Presbyterian Church</b>.",
+ tip:"1603 crowns join. <b>1707 countries join.</b> Scotland keeps law, education, church."},
+{y:"1714", t:"George I — a German king", e:"global", g:["monarch"],
+ d:"When Queen Anne died in 1714, Parliament chose a German, <b>George I</b>, as the next king because he was Anne's <b>nearest Protestant relative</b>. A Scottish Jacobite attempt to put James II's son on the throne instead was quickly defeated."},
+{y:"1721–1742", t:"Sir Robert Walpole — the first Prime Minister", e:"global", g:["key","people"],
+ d:"George I did not speak good English, which increased his reliance on ministers. The most important minister became known as the <b>Prime Minister</b>, and the <b>first man to be called this was Sir Robert Walpole</b>, PM from 1721 to 1742.",
+ tip:"The job exists because the king couldn't speak English."},
+{y:"1745–1746", t:"Bonnie Prince Charlie and Culloden", e:"global", g:["war"],
+ d:"<b>Charles Edward Stuart</b> (Bonnie Prince Charlie), grandson of James II, landed in Scotland in <b>1745</b> to put a Stuart back on the throne, raising an army of Highland clansmen. He had early successes but was defeated at the <b>Battle of Culloden in 1746</b> and escaped to Europe. The clans lost power: chieftains became landlords, clansmen became tenants, and the <b>Highland Clearances</b> followed — landlords destroyed small farms (<b>crofts</b>) to make room for sheep and cattle, with evictions common in the early 19th century. Many Scots left for North America.",
+ tip:"Culloden <b>1746</b> — the last gasp of the Stuarts, and the end of the clan system."},
+{y:"1759–1796", t:"Robert Burns — 'The Bard'", e:"global", g:["people"],
+ d:"A Scottish poet who wrote in the <b>Scots language</b>, English with Scottish words, and standard English, and revised many traditional folk songs. His best-known work is probably <b>Auld Lang Syne</b>, sung at New Year — or <b>Hogmanay</b>, as it is called in Scotland."},
+{y:"18th century", t:"The Enlightenment", e:"global", g:["people"],
+ d:"New ideas about politics, philosophy and science — and many of its great thinkers were <b>Scottish</b>. <b>Adam Smith</b> developed ideas about <b>economics</b>; <b>David Hume</b>'s ideas about <b>human nature</b> still influence philosophers; <b>James Watt</b>'s work on <b>steam power</b> helped drive the Industrial Revolution. A key principle: <b>everyone should have the right to their own political and religious beliefs and the state should not dictate to them</b> — still an important principle in the UK today.",
+ tip:"Smith = money. Hume = human nature. Watt = steam."},
+{y:"18th–19th c", t:"The Industrial Revolution", e:"global", g:["key"],
+ d:"Britain was the <b>first country to industrialise on a large scale</b>, through machinery and <b>steam power</b>. The <b>Bessemer process</b> for mass-producing steel led to shipbuilding and railways, and manufacturing overtook agriculture as the main source of employment. <b>Canals</b> were built to link factories to towns, cities and ports. Working conditions were <b>very poor</b> — no laws protected employees, hours were long and dangerous, and <b>children worked and were treated the same as adults, sometimes more harshly</b>."},
+{y:"1732–1792", t:"Richard Arkwright", e:"global", g:["people"],
+ d:"Trained as a <b>barber</b> who dyed hair and made wigs. When wigs went out of fashion he moved into textiles, improved the <b>carding machine</b> (preparing fibres for spinning), developed horse-driven spinning mills using only one machine, and later used the <b>steam engine</b> to power machinery. He is particularly remembered for running his factories <b>efficiently and profitably</b>.",
+ tip:"Arkwright: barber → wigs → <b>textiles</b>."},
+{y:"18th century", t:"Colonisation: Cook, Canada, India, Africa", e:"global", g:[],
+ d:"<b>Captain James Cook</b> mapped the coast of Australia and colonies were established there. Britain gained control of <b>Canada</b>; the <b>East India Company</b>, originally set up to trade, gained control of large parts of <b>India</b>; and colonies began in southern Africa. Sugar and tobacco came from North America and the West Indies; textiles, tea and spices from India and what is now Indonesia. This brought Britain into conflict with <b>France</b>."},
+{y:"1810", t:"Sake Dean Mahomet opens Britain's first curry house", e:"global", g:["people"],
+ d:"Born in the <b>Bengal</b> region of India in 1759, he served in the Bengal army, came to Britain in 1782, moved to Ireland and eloped with an Irish girl, Jane Daly, in 1786. In <b>1810</b> he opened the <b>Hindoostane Coffee House</b> in George Street, London — the <b>first curry house in Britain</b>. He and his wife also introduced <b>'shampooing'</b>, the Indian art of head massage."},
+{y:"1807", t:"The slave trade is abolished", e:"global", g:["key","law"],
+ d:"Slavery was illegal <b>within</b> Britain but by the 18th century was a fully established <b>overseas</b> industry dominated by Britain and the American colonies. Slaves came primarily from <b>West Africa</b>, taken in horrible conditions to America and the Caribbean to work on tobacco and sugar plantations. The first formal anti-slavery groups were set up by the <b>Quakers</b> in the late 1700s; <b>William Wilberforce</b>, an evangelical Christian and MP, helped turn public opinion. In <b>1807</b> it became illegal to <b>trade</b> slaves in British ships or from British ports.",
+ tip:"1807 = the <b>trade</b>. Slavery itself lasts another 26 years."},
+{y:"1833", t:"Slavery itself is abolished", e:"global", g:["key","law"],
+ d:"The <b>Emancipation Act</b> abolished <b>slavery throughout the British Empire</b>. The Royal Navy stopped slave ships from other countries, freed the slaves and punished the traders. After 1833, <b>2 million Indian and Chinese workers</b> were employed to replace the freed slaves — on Caribbean sugar plantations, in South African mines, on East African railways and in the army in Kenya.",
+ tip:"<b>1807 trade, 1833 slavery.</b> The exam loves this pair."},
+{y:"1776 & 1783", t:"The American War of Independence", e:"global", g:["war"],
+ d:"By the 1760s there were substantial, wealthy British colonies in North America, largely running their own affairs. When the British government wanted to <b>tax</b> them, the colonists said there should be <b>'no taxation without representation'</b>. In <b>1776</b>, <b>13 American colonies</b> declared independence; the colonists defeated the British army and Britain recognised their independence in <b>1783</b>."},
+{y:"1789", t:"Revolution in France — and war", e:"global", g:["war"],
+ d:"There was a revolution in France in 1789 and the new French government soon <b>declared war on Britain</b>. <b>Napoleon</b>, who became Emperor of France, continued the war."},
+{y:"21 Oct 1805", t:"The Battle of Trafalgar", e:"global", g:["war"],
+ d:"Britain's navy defeated the combined French and Spanish fleets. <b>Admiral Nelson</b> commanded the British fleet and <b>was killed in the battle</b>. <b>Nelson's Column</b> in Trafalgar Square is a monument to him, and his ship <b>HMS Victory</b> can be visited in Portsmouth.",
+ tip:"Trafalgar = <b>sea</b>, Nelson dies. Waterloo = <b>land</b>, Wellington wins."},
+{y:"1815", t:"The Battle of Waterloo", e:"global", g:["war"],
+ d:"The French Wars ended with the defeat of <b>Napoleon</b> by the <b>Duke of Wellington</b> at Waterloo. Wellington was known as the <b>Iron Duke</b> and later became <b>Prime Minister</b>."},
+{y:"1801", t:"Union with Ireland — and the Union Flag", e:"global", g:["key","law"],
+ d:"Ireland had shared a monarch with England and Wales since Henry VIII but remained a separate country. The <b>Act of Union of 1800</b> unified it with England, Scotland and Wales in <b>1801</b>, creating the <b>United Kingdom of Great Britain and Ireland</b>. The <b>Union Flag</b> (often called the Union Jack) combines three crosses: <b>St George</b> (England, red cross on white), <b>St Andrew</b> (Scotland, diagonal white cross on blue) and <b>St Patrick</b> (Ireland, diagonal red cross on white). There is no Welsh dragon because when the first Union Flag was created in <b>1606</b> from the Scottish and English flags, Wales was <b>already united with England</b>.",
+ tip:"Why no dragon? Because Wales was <b>already in</b> by 1606."},
+
+/* ---------------- THE VICTORIANS ---------------- */
+{y:"1837–1901", t:"Queen Victoria", e:"victorian", g:["key","monarch"],
+ d:"Victoria became queen at the age of <b>18</b> and reigned for <b>almost 64 years</b>. Britain increased in power and influence abroad; at home the <b>middle classes</b> became increasingly significant and reformers worked to improve conditions for the poor.",
+ tip:"Queen at <b>18</b>, reigned <b>64</b> years, 1837–1901."},
+{y:"Victorian era", t:"The British Empire at its height", e:"victorian", g:[],
+ d:"The Empire grew to cover <b>all of India, Australia and large parts of Africa</b> — the <b>largest empire the world has ever seen</b>, with an estimated population of more than <b>400 million</b> people."},
+{y:"1853–1913", t:"Emigration and immigration", e:"victorian", g:[],
+ d:"Between <b>1853 and 1913</b>, as many as <b>13 million</b> British citizens left the country. Between <b>1870 and 1914</b>, around <b>120,000 Russian and Polish Jews</b> came to Britain to escape persecution, settling mainly in London's <b>East End</b>, Manchester and Leeds. People from the Empire, including India and Africa, also came to live, work and study."},
+{y:"1846", t:"The Corn Laws repealed", e:"victorian", g:["law"],
+ d:"The government began promoting <b>free trade</b>, abolishing taxes on imported goods. Repealing the <b>Corn Laws</b>, which had prevented the import of cheap grain, helped British industry by making raw materials cheaper."},
+{y:"1847", t:"A 10-hour day for women and children", e:"victorian", g:["law"],
+ d:"The number of hours women and children could work was limited by law to <b>10 hours per day</b>. Better housing began to be built for workers."},
+{y:"1806–1859", t:"Isambard Kingdom Brunel", e:"victorian", g:["key","people"],
+ d:"An engineer from Portsmouth who built <b>tunnels, bridges, railway lines and ships</b>. He was responsible for the <b>Great Western Railway</b>, the first major railway built in Britain, running from <b>Paddington Station</b> in London to the south west, the West Midlands and Wales. Many of his bridges — including the <b>Clifton Suspension Bridge</b> — are still in use. Just before Victoria came to the throne, <b>George and Robert Stephenson</b> (father and son) pioneered the <b>railway engine</b>.",
+ tip:"Stephensons = the <b>engine</b>. Brunel = the <b>railway, bridges and ships</b>."},
+{y:"1851", t:"The Great Exhibition", e:"victorian", g:[],
+ d:"Opened in the <b>Crystal Palace</b> in <b>Hyde Park</b> — a huge building made of <b>iron and glass</b>. Exhibits ranged from huge machines to handmade goods; countries from all over the world took part but most objects were made in Britain. In the 19th century the UK produced <b>more than half of the world's iron, coal and cotton cloth</b> and became a centre for <b>financial services</b>."},
+{y:"1853–1856", t:"The Crimean War", e:"victorian", g:["war"],
+ d:"Britain fought <b>with Turkey and France against Russia</b>. It was the <b>first war extensively covered by the media</b>, through news stories and photographs. Conditions were poor and many soldiers died of illness caught in hospital rather than from wounds. Queen Victoria introduced the <b>Victoria Cross</b> medal during this war, honouring acts of valour.",
+ tip:"Crimea: Britain + Turkey + France <b>vs</b> Russia. First media war. VC introduced."},
+{y:"1820–1910", t:"Florence Nightingale", e:"victorian", g:["key","people"],
+ d:"Born in <b>Italy</b> to English parents, she trained as a nurse in Germany at the age of 31. In <b>1854</b> she went to <b>Turkey</b> and worked in military hospitals treating Crimean War soldiers, improving conditions and reducing the mortality rate. In <b>1860</b> she established the <b>Nightingale Training School</b> for nurses at St Thomas' Hospital, London — the first of its kind. She is regarded as the <b>founder of modern nursing</b>."},
+{y:"1845–1852", t:"The Irish famine", e:"victorian", g:[],
+ d:"Two-thirds of Ireland's population depended on farming, often on very small plots, and many depended on <b>potatoes</b> for much of their diet. The potato crop failed and Ireland suffered a famine: <b>a million people died</b> from disease and starvation and <b>another million and a half left</b>. Some went to the United States, others to England — by 1861 there were large Irish populations in <b>Liverpool, London, Manchester and Glasgow</b>.",
+ tip:"<b>1 million died, 1.5 million left.</b>"},
+{y:"19th century", t:"Irish nationalism: Fenians and Home Rule", e:"victorian", g:[],
+ d:"The Irish Nationalist movement grew strongly. Some, such as the <b>Fenians</b>, wanted <b>complete independence</b>. Others, such as <b>Charles Stuart Parnell</b>, advocated <b>'Home Rule'</b> — Ireland staying in the UK but with its own parliament."},
+{y:"1832", t:"The Reform Act", e:"victorian", g:["key","law"],
+ d:"Greatly increased the number of people with the right to vote, <b>abolished the pocket and rotten boroughs</b>, and gave more parliamentary seats to towns and cities. Political power shifted permanently <b>from the countryside to the towns</b> — but voting was still based on owning property, so the <b>working class still could not vote</b>."},
+{y:"1867", t:"The second Reform Act — and the Chartists", e:"victorian", g:["law"],
+ d:"The <b>Chartists</b> campaigned for the vote for the working classes and people without property, presenting petitions to Parliament. They seemed unsuccessful at first, but the <b>1867 Reform Act</b> created many more urban seats and reduced the amount of property needed to vote. Still, <b>most men and no women</b> could vote. Politicians now had to persuade ordinary voters, so parties built organisations to reach them.",
+ tip:"Chartists = votes for <b>working men</b>. Suffragettes = votes for <b>women</b>."},
+{y:"1870 & 1882", t:"Married women win the right to their own property", e:"victorian", g:["law"],
+ d:"Until <b>1870</b>, when a woman married, her earnings, property and money automatically belonged to her husband. Acts of Parliament in <b>1870 and 1882</b> gave wives the right to keep their own earnings and property."},
+{y:"1858–1928", t:"Emmeline Pankhurst and the suffragettes", e:"victorian", g:["key","people"],
+ d:"Born in <b>Manchester</b>. She set up the <b>Women's Franchise League</b> in <b>1889</b> to win the vote in local elections for married women, and in <b>1903</b> helped found the <b>Women's Social and Political Union (WSPU)</b> — the first group whose members were called <b>suffragettes</b>. They used civil disobedience: chaining themselves to railings, smashing windows, arson, and hunger strikes.",
+ tip:"WSPU <b>1903</b> is where the word 'suffragette' comes from."},
+{y:"1899–1902", t:"The Boer War", e:"victorian", g:["war"],
+ d:"Britain went to war in South Africa with settlers from the Netherlands called the <b>Boers</b>. They fought fiercely and the war lasted <b>over three years</b>; many died in fighting and more from disease. There was public sympathy for the Boers and people began to question whether the Empire could continue. As parts of the Empire developed they won greater freedom, and by the second half of the 20th century there was largely an <b>orderly transition from Empire to Commonwealth</b>."},
+{y:"1865–1936", t:"Rudyard Kipling", e:"victorian", g:["people"],
+ d:"Born in <b>India</b>, he later lived in India, the UK and the USA. His poems and novels reflected the idea that the British Empire was a <b>force for good</b>. He was awarded the <b>Nobel Prize in Literature in 1907</b>. His books include the <i>Just So Stories</i> and <i>The Jungle Book</i>, and his poem <b><i>If</i></b> has often been voted among the UK's favourite poems."},
+
+/* ---------------- THE 20TH CENTURY ---------------- */
+{y:"early 1900s", t:"Social reform before the war", e:"c20", g:["law"],
+ d:"Britain was a global <b>superpower</b> and a time of social progress: financial help for the unemployed, <b>old-age pensions</b> and <b>free school meals</b>; laws to improve workplace safety; town planning rules to prevent slums; better support for mothers and children after divorce or separation; more democratic local government; and a <b>salary for MPs</b> for the first time, making it easier for more people to take part in public life."},
+{y:"28 June 1914", t:"Archduke Franz Ferdinand assassinated", e:"c20", g:["war"],
+ d:"The assassination of <b>Archduke Franz Ferdinand of Austria</b> set off a chain of events leading to the First World War. It was the <b>trigger</b>, but other factors set the conditions: growing <b>nationalism</b>, increasing <b>militarism</b>, <b>imperialism</b>, and the division of the major European powers into two camps."},
+{y:"1914–1918", t:"The First World War", e:"c20", g:["key","war"],
+ d:"Britain was part of the <b>Allied Powers</b> with France, Russia, Japan, Belgium, Serbia and later Greece, Italy, Romania and the United States, against the <b>Central Powers</b> — mainly Germany, the Austro-Hungarian Empire, the Ottoman Empire and later Bulgaria. The whole Empire was involved: <b>more than a million Indians</b> fought for Britain and around <b>40,000 were killed</b>; men from the West Indies, Africa, Australia, New Zealand and Canada also fought. There were more than <b>2 million British casualties</b>; the attack on the <b>Somme in July 1916</b> caused about <b>60,000 British casualties on the first day alone</b>."},
+{y:"11 Nov 1918", t:"The war ends — Remembrance Day", e:"c20", g:["key"],
+ d:"The First World War ended at <b>11.00 am on 11 November 1918</b> with victory for Britain and its allies.",
+ tip:"<b>11th hour, 11th day, 11th month.</b>"},
+{y:"1916–1922", t:"The partition of Ireland", e:"c20", g:["key"],
+ d:"In <b>1913</b> the British government promised <b>Home Rule</b>, opposed by Protestants in the north who threatened to resist by force. The First World War postponed it, but Irish Nationalists would not wait: in <b>1916</b> there was the <b>Easter Rising</b> against the British in Dublin, and its leaders were executed under military law. Guerrilla war followed. A peace treaty was signed in <b>1921</b> and in <b>1922 Ireland became two countries</b>: the <b>six counties</b> in the north, mainly Protestant, stayed in the UK as <b>Northern Ireland</b>; the rest became the <b>Irish Free State</b>, which became a <b>republic in 1949</b>. Disagreement over the split led to years of conflict known as <b>'the Troubles'</b>.",
+ tip:"<b>Six counties</b> stay. 1921 treaty, <b>1922 split</b>, 1949 republic."},
+{y:"1920s–1930s", t:"Between the wars: depression, BBC and new industries", e:"c20", g:[],
+ d:"Living conditions improved in the 1920s with new public housing. In <b>1929</b> the world entered the <b>Great Depression</b> and parts of the UK suffered mass unemployment — heavy industries like shipbuilding were badly hit, but new <b>automobile and aviation</b> industries developed. As prices fell, those in work had more to spend: <b>car ownership doubled from 1 million to 2 million between 1930 and 1939</b>. Writers <b>Graham Greene</b> and <b>Evelyn Waugh</b> were prominent and the economist <b>John Maynard Keynes</b> published influential new theories. The <b>BBC started radio broadcasts in 1922</b> and began the <b>world's first regular television service in 1936</b>."},
+{y:"1933", t:"Hitler comes to power", e:"c20", g:["war"],
+ d:"Adolf Hitler came to power in Germany, believing the conditions imposed on Germany after the First World War were unfair and wanting to conquer more land. He renegotiated treaties, built up arms and tested Germany's military strength in nearby countries. The British government tried to <b>avoid another war</b>."},
+{y:"1939", t:"The Second World War begins", e:"c20", g:["key","war"],
+ d:"When Hitler <b>invaded Poland in 1939</b>, Britain and France declared war to stop his aggression. It was fought between the <b>Axis powers</b> (fascist Germany and Italy and the Empire of Japan) and the <b>Allies</b> — mainly the UK, France, Poland, Australia, New Zealand, Canada and the Union of South Africa.",
+ tip:"The trigger is <b>Poland</b>."},
+{y:"May 1940", t:"Churchill becomes Prime Minister — and Dunkirk", e:"c20", g:["key","people","war"],
+ d:"Hitler took Austria, Czechoslovakia, Poland, Belgium and the Netherlands, and in 1940 German forces advanced through France. At this moment of national crisis <b>Winston Churchill</b> became Prime Minister and Britain's war leader. As France fell, more than <b>300,000 men</b> were evacuated from the beaches around <b>Dunkirk</b>, helped by civilian volunteers in small pleasure and fishing boats — giving rise to the phrase <b>'the Dunkirk spirit'</b>.",
+ tip:"Dunkirk was a <b>retreat</b> that counted as a success."},
+{y:"1874–1965", t:"Winston Churchill", e:"c20", g:["key","people"],
+ d:"The son of a politician, a soldier and journalist before becoming a Conservative MP in <b>1900</b>. He became PM in <b>May 1940</b>, refused to surrender to the Nazis, and was an inspirational leader. He <b>lost the 1945 general election</b> but returned as PM in <b>1951</b>, and was an MP until standing down in <b>1964</b>. After his death in 1965 he was given a <b>state funeral</b>, and in <b>2002 he was voted the greatest Briton of all time</b> by the public.<br><br>Famous lines: 'I have nothing to offer but blood, toil, tears and sweat' (first speech as PM, 1940) · 'We shall fight on the beaches… we shall never surrender' (after Dunkirk, 1940) · <b>'Never in the field of human conflict was so much owed by so many to so few'</b> (during the Battle of Britain, 1940).",
+ tip:"He <b>won the war and lost the election</b>, both in 1945."},
+{y:"Summer 1940", t:"The Battle of Britain — and the Blitz", e:"c20", g:["key","war"],
+ d:"Hitler needed to <b>control the air</b> before invading. The British resisted with fighter planes and won the crucial aerial battle — the <b>Battle of Britain</b>. The most important RAF planes were the <b>Spitfire</b> and the <b>Hurricane</b>, both designed and built in Britain. Despite the defeat, the German air force kept bombing London and other cities at night: the <b>Blitz</b>. <b>Coventry</b> was almost totally destroyed and great damage was done elsewhere, especially London's East End. The phrase <b>'the Blitz spirit'</b> is still used for Britons pulling together in adversity.",
+ tip:"Battle of Britain = <b>in the air</b>, and Britain <b>won</b>. The Blitz = the bombing that carried on anyway."},
+{y:"1941", t:"Pearl Harbour and the invasion of the Soviet Union", e:"c20", g:["war"],
+ d:"From June 1940 until June 1941, <b>Britain and the Empire stood almost alone</b> against Nazi Germany. In Singapore the Japanese defeated the British and occupied Burma, threatening India. The <b>United States entered the war</b> when Japan bombed <b>Pearl Harbour in December 1941</b>. That same year Hitler attempted the <b>largest invasion in history</b> by attacking the Soviet Union; German forces were ultimately repelled, a <b>pivotal point</b> in the war."},
+{y:"6 June 1944", t:"D-Day", e:"c20", g:["key","war"],
+ d:"Allied forces landed in <b>Normandy</b>. After victory on the beaches they pressed on through France and into Germany.",
+ tip:"<b>6 June 1944</b>, Normandy. Learn the exact date — it comes up."},
+{y:"May 1945", t:"Victory in Europe", e:"c20", g:["key","war"],
+ d:"The Allies comprehensively defeated Germany in <b>May 1945</b> — marked as <b>VE Day, 8 May</b>. The war against Japan ended in <b>August 1945</b> when the United States dropped atom bombs on <b>Hiroshima and Nagasaki</b>. Scientists led by New-Zealand-born <b>Ernest Rutherford</b>, working at Manchester and then Cambridge, were the first to <b>'split the atom'</b>, and some British scientists took part in the American <b>Manhattan Project</b>."},
+{y:"1928 & 1945", t:"Alexander Fleming discovers penicillin", e:"c20", g:["key","people"],
+ d:"Born in <b>Scotland</b>, Fleming moved to London as a teenager and qualified as a doctor. He was researching <b>influenza in 1928</b> when he discovered <b>penicillin</b>. It was developed into a usable drug by <b>Howard Florey</b> and <b>Ernst Chain</b> and was in mass production by the 1940s. Fleming won the <b>Nobel Prize in Medicine in 1945</b>.",
+ tip:"Discovered <b>by accident</b>, while looking at flu."},
+{y:"1918 & 1928", t:"Votes for women", e:"c20", g:["key","law"],
+ d:"In <b>1918</b>, women <b>over the age of 30</b> were given voting rights and the right to stand for Parliament — partly in recognition of women's contribution to the war effort. Shortly before Emmeline Pankhurst's death in <b>1928</b>, women were given the right to vote at <b>21, the same as men</b>.",
+ tip:"<b>1918: over 30. 1928: equal at 21.</b> Ten years apart."},
+
+/* ---------------- BRITAIN SINCE 1945 ---------------- */
+{y:"1942", t:"The Beveridge Report", e:"modern", g:["key"],
+ d:"<b>William Beveridge</b>, a British economist and social reformer, wrote the 1942 report <i>Social Insurance and Allied Services</i>, commissioned by the wartime government in 1941. It recommended fighting the five <b>'Giant Evils'</b>: <b>Want, Disease, Ignorance, Squalor and Idleness</b>, and provided the basis of the modern welfare state.",
+ tip:"Five Giant Evils — <b>W</b>ant, <b>D</b>isease, <b>I</b>gnorance, <b>S</b>qualor, <b>I</b>dleness."},
+{y:"1944", t:"The Education Act — 'the Butler Act'", e:"modern", g:["law"],
+ d:"<b>R A Butler</b>, responsible for education from 1941, oversaw the <b>Education Act 1944</b>, which introduced <b>free secondary education</b> in England and Wales. The division between primary and secondary schools it enforced still remains in most areas of Britain."},
+{y:"1945", t:"Labour wins — Clement Attlee becomes PM", e:"modern", g:["key","people"],
+ d:"The country had won the war but was exhausted, and people wanted change. In 1945 the British people elected a <b>Labour government</b> under <b>Clement Attlee</b>, who promised to introduce the welfare state outlined in the Beveridge Report. Born in London in 1883, Attlee had been a barrister who gave it up for social work in East London, then became a Labour MP and Churchill's <b>Deputy Prime Minister</b> in the wartime coalition. He was PM <b>1945–1951</b> and led Labour for 20 years."},
+{y:"1948", t:"The NHS is created", e:"modern", g:["key","law","people"],
+ d:"<b>Aneurin (Nye) Bevan</b>, the Minister for Health, led the establishment of the <b>National Health Service</b>, guaranteeing a minimum standard of health care for all, <b>free at the point of use</b>. A national system of benefits provided <b>'social security'</b>, protecting people <b>'from the cradle to the grave'</b>. The government also <b>nationalised</b> the railways, coal mines and gas, water and electricity supplies.",
+ tip:"<b>Bevan = NHS.</b> Don't mix him up with <b>Beveridge</b>, who wrote the report."},
+{y:"1947", t:"Independence for India, Pakistan and Ceylon", e:"modern", g:[],
+ d:"Independence was granted to <b>nine countries</b>, including <b>India, Pakistan and Ceylon</b> (now Sri Lanka). Other colonies in Africa, the Caribbean and the Pacific achieved independence over the next 20 years. The UK developed its own atomic bomb and joined <b>NATO</b>, an alliance set up to resist the perceived threat of invasion by the Soviet Union."},
+{y:"1948 onwards", t:"Post-war migration", e:"modern", g:[],
+ d:"Rebuilding Britain was a huge task and there were <b>labour shortages</b>. The government encouraged workers from <b>Ireland and other parts of Europe</b>, and in <b>1948</b> people from the <b>West Indies</b> were invited to come and work. Through the 1950s further immigration was encouraged for economic reasons: centres were set up in the West Indies to recruit bus drivers, and textile and engineering firms in the north of England and the Midlands sent agents to <b>India and Pakistan</b>. For about <b>25 years</b> people from the West Indies, India, Pakistan and later Bangladesh came to work and settle."},
+{y:"1951–1964", t:"Conservative government and the 'wind of change'", e:"modern", g:[],
+ d:"The 1950s were a period of <b>economic recovery</b> and increasing prosperity for working people. Prime Minister <b>Harold Macmillan</b> was famous for his <b>'wind of change'</b> speech about decolonisation and independence for the countries of the Empire."},
+{y:"1960s", t:"The Swinging Sixties", e:"modern", g:["key"],
+ d:"A period of significant <b>social change</b>: growth in British fashion, cinema and popular music — <b>The Beatles</b> and <b>The Rolling Stones</b>. People became better off and bought cars and consumer goods. Social laws were <b>liberalised</b>, for example on divorce and abortion in England, Wales and Scotland. Women's position at work improved: it had been common for employers to ask women to leave when they married, and Parliament passed laws giving women the right to <b>equal pay</b> and making <b>gender discrimination illegal</b>. Britain and France developed <b>Concorde</b>, and new architecture used high-rise concrete and steel.<br><br>Migration from the West Indies, India, Pakistan and what is now Bangladesh fell in the late 1960s as new laws restricted immigration, requiring a strong connection to Britain through <b>birth or ancestry</b>. Even so, in the early 1970s Britain admitted <b>28,000 people of Indian origin forced to leave Uganda</b>."},
+{y:"1969 & 1972", t:"The Troubles in Northern Ireland", e:"modern", g:["key"],
+ d:"The 1970s were a time of serious unrest. In <b>1972</b> the <b>Northern Ireland Parliament was suspended</b> and Northern Ireland was ruled directly by the UK government. Some <b>3,000 people lost their lives</b> in the violence in the decades after <b>1969</b>."},
+{y:"1957 & 1973", t:"The UK joins the EEC", e:"modern", g:["key"],
+ d:"<b>West Germany, France, Belgium, Italy, Luxembourg and the Netherlands</b> formed the <b>European Economic Community (EEC)</b> in <b>1957</b>. At first the UK did not wish to join, but eventually did so in <b>1973</b>.",
+ tip:"EEC formed <b>1957</b> — the UK joins <b>16 years late</b>, in 1973."},
+{y:"1970s", t:"Economic problems and the unions", e:"modern", g:[],
+ d:"The post-war boom ended in the late 1970s. Prices of goods and raw materials rose sharply and the exchange rate was unstable, causing <b>balance of payments</b> problems — imports were worth more than exports. Many industries and services were hit by <b>strikes</b>, and people began to argue that the <b>trade unions were too powerful</b>."},
+{y:"1972", t:"Mary Peters wins Olympic gold", e:"modern", g:["people"],
+ d:"Born in Manchester, <b>Mary Peters</b> moved to Northern Ireland as a child and won an Olympic <b>gold medal in the pentathlon in 1972</b>. She then raised money for local athletics, became team manager for the women's British Olympic team, and was made a <b>Dame</b> in 2000."},
+{y:"1979–1990", t:"Margaret Thatcher — the first woman Prime Minister", e:"modern", g:["key","people"],
+ d:"The daughter of a grocer from <b>Grantham, Lincolnshire</b>, trained as a <b>chemist and lawyer</b>. Elected a Conservative MP in <b>1959</b>, a cabinet minister in <b>1970</b>, Leader of the Conservative Party in <b>1975</b>, and after the 1979 election the <b>first woman Prime Minister of the UK</b> — and the <b>longest-serving PM of the 20th century</b>. Her government <b>privatised</b> nationalised industries and imposed legal controls on trade union powers; deregulation greatly increased the role of the <b>City of London</b>; traditional industries like shipbuilding and coal mining declined. In <b>1982 Argentina invaded the Falkland Islands</b> and a naval taskforce recovered them. She worked closely with US President <b>Ronald Reagan</b> and was one of the first Western leaders to welcome changes in Soviet leadership that led to the end of the Cold War.",
+ tip:"<b>Grocer's daughter, chemist, first woman PM, 1979.</b>"},
+{y:"1990–1997", t:"John Major", e:"modern", g:["people"],
+ d:"Prime Minister after Mrs Thatcher, he helped <b>establish the Northern Ireland peace process</b>. Throughout the 1990s Britain played a leading role in coalition forces in the <b>liberation of Kuwait</b> after the Iraqi invasion of 1990, and in the conflict in the <b>former Republic of Yugoslavia</b>."},
+{y:"1997–2010", t:"Tony Blair, devolution and the Good Friday Agreement", e:"modern", g:["key","law","people"],
+ d:"Labour under <b>Tony Blair</b> was elected in <b>1997</b>. The government introduced a <b>Scottish Parliament</b> (substantial powers to legislate) and a <b>Welsh Assembly</b> (fewer legislative powers but considerable control over public services). In Northern Ireland it built on the peace process, resulting in the <b>Good Friday Agreement signed in 1998</b>. The <b>Northern Ireland Assembly was elected in 1999</b>, suspended in <b>2002</b>, and not reinstated until <b>2007</b>. Most paramilitary groups have decommissioned their arms. <b>Gordon Brown</b> took over as PM in <b>2007</b>.",
+ tip:"<b>1997</b> devolution, <b>1998</b> Good Friday, <b>1999</b> NI Assembly. Three years in a row."},
+{y:"2000s", t:"Afghanistan and Iraq", e:"modern", g:["war"],
+ d:"Since 2000 British armed forces have been engaged in the global fight against international terrorism and the proliferation of weapons of mass destruction, including operations in <b>Afghanistan and Iraq</b>. <b>British combat troops left Iraq in 2009.</b>"},
+{y:"2010–2016", t:"Coalition, Cameron and May", e:"modern", g:[],
+ d:"In <b>May 2010</b>, for the first time since <b>February 1974</b>, no party won an overall majority. The <b>Conservatives and Liberal Democrats formed a coalition</b> and <b>David Cameron</b> became Prime Minister. The Conservatives won a majority on <b>7 May 2015</b> and Cameron remained PM; he was succeeded by <b>Theresa May</b> on <b>13 July 2016</b>."},
+{y:"2016 & 2020", t:"Brexit", e:"modern", g:["key"], post:true,
+ d:"In <b>2016</b> a referendum voted to leave the European Union, and the UK <b>left the EU in 2020</b>. The handbook was written before this and still describes the UK as an EU member — the official test has been updated.",
+ tip:"<b>Referendum 2016, left 2020.</b> Two different dates, both asked."},
+{y:"2022", t:"King Charles III", e:"modern", g:["key","monarch"], post:true,
+ d:"<b>Queen Elizabeth II</b> died in <b>2022</b> after the longest reign in British history, and <b>King Charles III</b> became head of state. The handbook predates this — the official test has been updated.",
+ tip:"Head of state is now <b>King Charles III</b>. He reigns but does not rule."},
+
+/* ---------------- BRITISH INVENTIONS ---------------- */
+{y:"1920s–1932", t:"Television — John Logie Baird", e:"modern", g:["people"],
+ d:"Developed by Scotsman <b>John Logie Baird</b> (1888–1946) in the <b>1920s</b>. In <b>1932</b> he made the first television broadcast between <b>London and Glasgow</b>."},
+{y:"1935", t:"Radar — Sir Robert Watson-Watt", e:"modern", g:["people"],
+ d:"Scotsman <b>Sir Robert Watson-Watt</b> (1892–1973) proposed that enemy aircraft could be detected by <b>radio waves</b>; the first successful radar test took place in <b>1935</b>. Working with radar led <b>Sir Bernard Lovell</b> (1913–2012) to new discoveries in astronomy — his radio telescope at <b>Jodrell Bank</b> in Cheshire was for many years the biggest in the world."},
+{y:"1930s", t:"The Turing machine and the jet engine", e:"modern", g:["people"],
+ d:"A <b>Turing machine</b> is a theoretical mathematical device invented by British mathematician <b>Alan Turing</b> (1912–54) in the <b>1930s</b> — influential in the development of <b>computer science</b> and the modern computer. Also in the 1930s, RAF engineer officer <b>Sir Frank Whittle</b> (1907–96) developed the <b>jet engine</b>.",
+ tip:"Turing = computers. Whittle = jet engine. Both 1930s."},
+{y:"1920s", t:"Insulin — John Macleod", e:"modern", g:["people"],
+ d:"Scottish physician and researcher <b>John Macleod</b> (1876–1935) was the <b>co-discoverer of insulin</b>, used to treat diabetes."},
+{y:"1953", t:"The structure of DNA", e:"modern", g:["key","people"],
+ d:"Discovered in <b>1953</b> through work at British universities in <b>London and Cambridge</b>. <b>Francis Crick</b> (1916–2004), one of those awarded the Nobel Prize for the discovery, was British. It contributed to many advances, particularly in medicine and <b>fighting crime</b>."},
+{y:"1950s", t:"The hovercraft — Sir Christopher Cockerell", e:"modern", g:["people"],
+ d:"British inventor <b>Sir Christopher Cockerell</b> (1910–99) invented the <b>hovercraft</b> in the 1950s. The <b>Harrier jump jet</b>, an aircraft capable of taking off vertically, was also designed and developed in the UK."},
+{y:"1967", t:"The cash machine — James Goodfellow", e:"modern", g:["people"],
+ d:"In the 1960s <b>James Goodfellow</b> (1937–) invented the cash-dispensing <b>ATM</b> or 'cashpoint'. The first was put into use by <b>Barclays Bank in Enfield, north London, in 1967</b>."},
+{y:"1969 · 1976 · 2003", t:"Concorde", e:"modern", g:["people"],
+ d:"Britain and France developed <b>Concorde</b>, the supersonic passenger aircraft. It <b>first flew in 1969</b>, began <b>carrying passengers in 1976</b> and was <b>retired in 2003</b>.",
+ tip:"A <b>joint British–French</b> project, not British alone."},
+{y:"1978", t:"The first test-tube baby", e:"modern", g:["people"],
+ d:"<b>IVF</b> therapy for infertility was pioneered in Britain by physiologist <b>Sir Robert Edwards</b> (1925–2013) and gynaecologist <b>Patrick Steptoe</b> (1913–88). The world's first 'test-tube baby' was born in <b>Oldham, Lancashire, in 1978</b>."},
+{y:"25 Dec 1990", t:"The World Wide Web — Sir Tim Berners-Lee", e:"modern", g:["key","people"],
+ d:"The inventor of the <b>World Wide Web</b>, <b>Sir Tim Berners-Lee</b> (1955–), is British. Information was successfully transferred via the web for the first time on <b>25 December 1990</b>.",
+ tip:"The web's first transfer was on <b>Christmas Day</b>."},
+{y:"1996", t:"Dolly the sheep", e:"modern", g:["people"],
+ d:"Two British scientists, <b>Sir Ian Wilmut</b> (1944–) and <b>Keith Campbell</b> (1954–2012), led the team that was the <b>first to clone a mammal</b> — <b>Dolly the sheep</b> — in 1996."},
+{y:"1970s–1980s", t:"The MRI scanner — Sir Peter Mansfield", e:"modern", g:["people"],
+ d:"British scientist <b>Sir Peter Mansfield</b> (1933–2017) is the <b>co-inventor of the MRI scanner</b>, which lets doctors obtain exact, non-invasive images of internal organs and revolutionised diagnostic medicine."}
+];
+
+/* ---------------- render ---------------- */
+const eraById = Object.fromEntries(ERAS.map(e=>[e.id,e]));
+const out = document.getElementById("out");
+const qEl = document.getElementById("q");
+const countEl = document.getElementById("count");
+let activeTags = new Set();
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+// build era jump chips
+document.getElementById("eras").innerHTML = ERAS.map(e=>
+  `<button class="chip era" style="--era-h:${e.h}" data-jump="${e.id}" type="button">${e.name}</button>`
+).join("");
+
+// build tag filter chips
+document.getElementById("filters").innerHTML = TAGS.map(t=>
+  `<button class="chip${t.id==="key"?" key":""}" data-tag="${t.id}" aria-pressed="false" type="button">${t.label}</button>`
+).join("");
+
+// build the timeline
+out.innerHTML = ERAS.map(era=>{
+  const evs = EVENTS.filter(v=>v.e===era.id);
+  const rows = evs.map((v,i)=>{
+    const id = era.id+"-"+i;
+    const key = v.g.includes("key");
+    const tags = v.g.map(g=>`<span class="tag">${TAGS.find(t=>t.id===g).label.replace("★ ","")}</span>`).join("");
+    return `<details class="ev${key?" k":""}" id="${id}" data-tags="${v.g.join(" ")}" data-text="${esc((v.y+" "+v.t+" "+v.d+" "+(v.tip||"")).replace(/<[^>]+>/g,"")).toLowerCase()}">
+      <summary><span class="yr">${v.y}</span><span class="ttl">${v.t}${key?'<span class="star" title="On your cheat sheet">★</span>':""}${v.post?' <span class="tag">post-handbook</span>':""}</span></summary>
+      <div class="detail"><p>${v.d}</p>${v.tip?`<div class="tip"><b>Recall hook:</b> ${v.tip}</div>`:""}<div class="tags">${tags}</div></div>
+    </details>`;
+  }).join("");
+  return `<section id="era-${era.id}" style="--era-h:${era.h}">
+    <div class="band"><h2>${era.name}</h2><span>${era.span} · ${evs.length} events</span></div>
+    <div class="spine">${rows}</div>
+  </section>`;
+}).join("") + `<div class="empty" id="empty" hidden>Nothing matches. Try a shorter search, or clear the filters.</div>`;
+
+/* ---------------- filtering ---------------- */
+function apply(){
+  const q = qEl.value.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll("section").forEach(sec=>{
+    let secShown = 0;
+    sec.querySelectorAll(".ev").forEach(ev=>{
+      const tags = ev.dataset.tags.split(" ");
+      const tagOk = activeTags.size===0 || [...activeTags].every(t=>tags.includes(t));
+      const textOk = !q || ev.dataset.text.includes(q);
+      const ok = tagOk && textOk;
+      ev.hidden = !ok;
+      if(ok){ secShown++; shown++; }
+    });
+    sec.hidden = secShown===0;
+  });
+  document.getElementById("empty").hidden = shown>0;
+  const total = EVENTS.length;
+  countEl.textContent = shown===total
+    ? `${total} events · tap any one to open it`
+    : `Showing ${shown} of ${total} events`;
+}
+
+qEl.addEventListener("input", apply);
+qEl.addEventListener("keydown", e=>{ if(e.key==="Escape"){ qEl.value=""; apply(); } });
+
+document.getElementById("filters").addEventListener("click", e=>{
+  const b = e.target.closest("[data-tag]"); if(!b) return;
+  const t = b.dataset.tag;
+  if(activeTags.has(t)){ activeTags.delete(t); b.setAttribute("aria-pressed","false"); }
+  else { activeTags.add(t); b.setAttribute("aria-pressed","true"); }
+  apply();
+});
+
+document.getElementById("eras").addEventListener("click", e=>{
+  const b = e.target.closest("[data-jump]"); if(!b) return;
+  const sec = document.getElementById("era-"+b.dataset.jump);
+  if(sec.hidden){ qEl.value=""; activeTags.clear();
+    document.querySelectorAll("[data-tag]").forEach(c=>c.setAttribute("aria-pressed","false")); apply(); }
+  sec.scrollIntoView({behavior:"smooth", block:"start"});
+});
+
+document.getElementById("collapse").addEventListener("click", ()=>{
+  const anyOpen = document.querySelector(".ev[open]");
+  document.querySelectorAll(".ev").forEach(d=>{ d.open = !anyOpen; });
+  document.getElementById("collapse").textContent = anyOpen ? "Expand all" : "Collapse all";
+});
+
+apply();
+</script>
+</body>
+</html>

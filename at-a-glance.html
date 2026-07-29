@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chapter 3 at a Glance</title>
+<style>
+:root{
+  --bg:#fbfaf8; --card:#ffffff; --ink:#1c1b19; --muted:#6b6862; --line:#e5e1da;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.045);
+}
+/* Derived era colours MUST be declared on the element that carries --era-h:
+   a var() inside a :root declaration resolves against :root, not the card. */
+.era{
+  --eraInk:hsl(var(--era-h,25) 58% 30%);
+  --eraSoft:hsl(var(--era-h,25) 58% 96%);
+  --eraLine:hsl(var(--era-h,25) 40% 84%);
+  --eraSolid:hsl(var(--era-h,25) 52% 36%);
+  --eraOn:#fff;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#141312; --card:#1d1c1a; --ink:#eceae6; --muted:#9d988f; --line:#302e2b;
+    --shadow:0 1px 2px rgba(0,0,0,.45);
+  }
+  .era{
+    --eraInk:hsl(var(--era-h,25) 62% 70%);
+    --eraSoft:hsl(var(--era-h,25) 38% 13%);
+    --eraLine:hsl(var(--era-h,25) 32% 30%);
+    --eraSolid:hsl(var(--era-h,25) 45% 27%);
+    --eraOn:hsl(var(--era-h,25) 75% 90%);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+.wrap{max-width:74rem; margin:0 auto; padding:1.4rem max(1rem,env(safe-area-inset-left)) 3rem}
+
+header{margin-bottom:1.3rem; max-width:44rem}
+h1{margin:0 0 .3rem; font-size:1.3rem; letter-spacing:-.015em}
+.kicker{font-size:.74rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:.35rem}
+.spine{
+  margin:.9rem 0 0; padding:.7rem .9rem; border:1px dashed var(--line); border-radius:.5rem;
+  font-size:.9rem; color:var(--ink); background:var(--card);
+}
+.spine b{font-weight:600}
+.spine span{color:var(--muted); padding:0 .3rem}
+
+.grid{display:grid; gap:.9rem; align-items:start;
+  grid-template-columns:repeat(auto-fill,minmax(19rem,1fr))}
+
+.era{
+  background:var(--card); border:1px solid var(--line); border-radius:.6rem;
+  overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column;
+}
+.head{
+  background:var(--eraSolid); color:var(--eraOn); padding:.6rem .85rem;
+  display:flex; align-items:baseline; gap:.5rem; flex-wrap:wrap;
+}
+.head h2{margin:0; font-size:.95rem; letter-spacing:-.01em}
+.head .span{font-size:.72rem; opacity:.85; font-variant-numeric:tabular-nums}
+.num{
+  font-size:.68rem; font-weight:700; opacity:.7; letter-spacing:.06em;
+  margin-right:.1rem;
+}
+.body{padding:.8rem .85rem .9rem; display:flex; flex-direction:column; gap:.75rem; flex:1}
+
+.thesis{
+  font-size:.95rem; line-height:1.4; margin:0; color:var(--eraInk); font-weight:600;
+  text-wrap:balance;
+}
+.themes{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:.28rem}
+.themes li{font-size:.84rem; color:var(--muted); padding-left:.85rem; position:relative}
+.themes li::before{
+  content:""; position:absolute; left:0; top:.55em; width:.34rem; height:.34rem;
+  border-radius:50%; background:var(--eraLine);
+}
+.themes b{color:var(--ink); font-weight:600}
+
+.dates{
+  margin:0; display:grid; grid-template-columns:auto 1fr; gap:.18rem .6rem;
+  font-size:.84rem; padding:.6rem .7rem; background:var(--eraSoft);
+  border-radius:.4rem; align-items:baseline;
+}
+.dates dt{
+  font-weight:700; color:var(--eraInk); font-variant-numeric:tabular-nums;
+  white-space:nowrap; letter-spacing:-.01em;
+}
+.dates dd{margin:0}
+
+.hook{
+  margin:0; font-size:.82rem; color:var(--muted); border-top:1px solid var(--line);
+  padding-top:.6rem; margin-top:auto;
+}
+.hook b{color:var(--ink); font-weight:600}
+
+footer{
+  max-width:44rem; margin:2rem 0 0; padding-top:1rem; border-top:1px solid var(--line);
+  font-size:.76rem; color:var(--muted);
+}
+footer p{margin:.4rem 0}
+
+@media print{
+  body{background:#fff; color:#000; font-size:10pt}
+  .wrap{max-width:none; padding:0}
+  .grid{grid-template-columns:repeat(2,1fr); gap:.5rem}
+  .era{break-inside:avoid; box-shadow:none; border-color:#bbb}
+  .head{background:#eee !important; color:#000 !important}
+  .dates{background:#f6f6f6 !important}
+  .spine,footer{border-color:#bbb}
+}
+</style>
+<style>
+.sitenav{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;font-size:.78rem;max-width:46rem;margin:0 auto;padding:.55rem max(.85rem,env(safe-area-inset-left));}
+.sitenav a{color:inherit;opacity:.62;text-decoration:none;border:1px solid currentColor;border-radius:99px;padding:.25rem .6rem;}
+.sitenav a:hover{opacity:1}
+.sitenav a[aria-current]{opacity:1;font-weight:600}
+.sitenav .n{opacity:.45;margin-right:.15rem}
+</style>
+</head>
+<body>
+<nav class="sitenav"><span class="n">Life in the UK:</span><a href="./">Practice quiz</a><a href="timeline.html">History timeline</a><a href="at-a-glance.html" aria-current="page">At a glance</a></nav>
+
+<div class="wrap">
+
+<header>
+  <div class="kicker">Life in the UK Test · chapter 3</div>
+  <h1>A Long and Illustrious History, at a glance</h1>
+  <div class="spine">
+    <b>The whole chapter in one line:</b> invaded over and over <span>→</span> kings lose power to Parliament
+    <span>→</span> union, industry and empire <span>→</span> two world wars <span>→</span> welfare state,
+    empire let go, Europe in and out.
+  </div>
+</header>
+
+<div class="grid">
+
+  <article class="era" style="--era-h:22">
+    <div class="head"><span class="num">01</span><h2>Early Britain</h2><span class="span">Stone Age – 1066</span></div>
+    <div class="body">
+      <p class="thesis">Wave after wave of invaders — and the last one sticks.</p>
+      <ul class="themes">
+        <li>Stone → Bronze → Iron Age; the Iron Age people spoke <b>Celtic</b> languages and minted Britain's first coins</li>
+        <li>Romans tried twice: <b>Caesar failed, Claudius succeeded</b>, then stayed 400 years</li>
+        <li><b>Anglo-Saxons</b> brought the language that became English; missionaries brought Christianity</li>
+        <li><b>Vikings</b> raided then settled the east (the Danelaw); <b>Alfred the Great</b> beat them</li>
+      </ul>
+      <dl class="dates">
+        <dt>55 BC</dt><dd>Julius Caesar invades — and fails</dd>
+        <dt>AD 43</dt><dd>Claudius invades successfully</dd>
+        <dt>AD 410</dt><dd>The Roman army leaves for good</dd>
+        <dt>AD 789</dt><dd>The Vikings arrive</dd>
+        <dt>1066</dt><dd>Battle of Hastings — William the Conqueror</dd>
+      </dl>
+      <p class="hook"><b>Hook:</b> 1066 is the <b>last successful foreign invasion of England</b>. Everything after this is Britain arguing with itself.</p>
+    </div>
+  </article>
+
+  <article class="era" style="--era-h:88">
+    <div class="head"><span class="num">02</span><h2>The Middle Ages</h2><span class="span">1066 – 1485</span></div>
+    <div class="body">
+      <p class="thesis">Constant war abroad, and at home the king slowly loses his grip.</p>
+      <ul class="themes">
+        <li>Wales <b>annexed</b> (1284) but Scotland stays <b>unconquered</b> (1314) — the English went one for two</li>
+        <li>Parliament splits into <b>Lords and Commons</b>; judges become independent; common law by precedent</li>
+        <li>The <b>Black Death</b> kills a third of England — and accidentally strengthens ordinary workers</li>
+        <li>English replaces Norman French; <b>Chaucer</b> writes it, <b>Caxton</b> prints it</li>
+      </ul>
+      <dl class="dates">
+        <dt>1215</dt><dd>Magna Carta — King John</dd>
+        <dt>1284</dt><dd>Statute of Rhuddlan — Wales annexed</dd>
+        <dt>1314</dt><dd>Bannockburn — Robert the Bruce</dd>
+        <dt>1348</dt><dd>The Black Death</dd>
+        <dt>1455–85</dt><dd>Wars of the Roses — Lancaster v York</dd>
+        <dt>1485</dt><dd>Bosworth Field — the Tudors begin</dd>
+      </dl>
+      <p class="hook"><b>Hook:</b> Magna Carta = <b>even the king obeys the law</b>. That single idea is what the rest of the chapter keeps building on.</p>
+    </div>
+  </article>
+
+  <article class="era" style="--era-h:155">
+    <div class="head"><span class="num">03</span><h2>Tudors &amp; Stuarts</h2><span class="span">1485 – 1689</span></div>
+    <div class="body">
+      <p class="thesis">Religion tears the country apart — twice — and Parliament comes out on top.</p>
+      <ul class="themes">
+        <li><b>Henry VIII</b> breaks with Rome to divorce, creating the <b>Church of England</b></li>
+        <li>Protestant/Catholic whiplash: <b>Edward VI → Mary I → Elizabeth I</b>, who finally finds a balance</li>
+        <li>Civil war, the <b>only republic</b> in English history, then the monarchy invited back</li>
+        <li>The <b>Glorious Revolution</b> ends the idea of a king ruling alone — bloodlessly, in England</li>
+      </ul>
+      <dl class="dates">
+        <dt>1534</dt><dd>Church of England created</dd>
+        <dt>1588</dt><dd>Spanish Armada defeated</dd>
+        <dt>1603</dt><dd>Union of the Crowns — James VI &amp; I</dd>
+        <dt>1605</dt><dd>Gunpowder Plot — Guy Fawkes</dd>
+        <dt>1642</dt><dd>English Civil War begins</dd>
+        <dt>1649</dt><dd>Charles I executed — republic</dd>
+        <dt>1660</dt><dd>Restoration — Charles II</dd>
+        <dt>1688</dt><dd>Glorious Revolution — William of Orange</dd>
+      </dl>
+      <p class="hook"><b>Hook:</b> the wives, in order — <b>divorced, beheaded, died; divorced, beheaded, survived</b>. Three of them give you the next three monarchs.</p>
+    </div>
+  </article>
+
+  <article class="era" style="--era-h:205">
+    <div class="head"><span class="num">04</span><h2>A Global Power</h2><span class="span">1689 – 1837</span></div>
+    <div class="body">
+      <p class="thesis">Parliament on top at home; Britain on top abroad.</p>
+      <ul class="themes">
+        <li>The <b>Bill of Rights</b> makes it a <b>constitutional monarchy</b> — and party politics begins</li>
+        <li>Two unions: <b>Scotland 1707</b>, <b>Ireland 1801</b>. The job of <b>Prime Minister</b> is invented</li>
+        <li><b>Enlightenment</b> thinking (Smith, Hume, Watt) feeds the <b>Industrial Revolution</b></li>
+        <li>Empire, the <b>slave trade</b> — and the campaign that abolished it</li>
+      </ul>
+      <dl class="dates">
+        <dt>1689</dt><dd>Bill of Rights</dd>
+        <dt>1707</dt><dd>Act of Union — Great Britain</dd>
+        <dt>1721</dt><dd>Walpole, the first Prime Minister</dd>
+        <dt>1746</dt><dd>Culloden — the last Stuart attempt</dd>
+        <dt>1801</dt><dd>Union with Ireland — the Union Flag</dd>
+        <dt>1805</dt><dd>Trafalgar — Nelson dies</dd>
+        <dt>1807</dt><dd>Slave <b>trade</b> abolished</dd>
+        <dt>1815</dt><dd>Waterloo — Wellington beats Napoleon</dd>
+        <dt>1833</dt><dd><b>Slavery</b> abolished across the Empire</dd>
+      </dl>
+      <p class="hook"><b>Hook:</b> <b>1707 Scotland, 1801 Ireland. 1807 the trade, 1833 slavery.</b> Two pairs the test loves to swap around.</p>
+    </div>
+  </article>
+
+  <article class="era" style="--era-h:250">
+    <div class="head"><span class="num">05</span><h2>The Victorians</h2><span class="span">1837 – 1901</span></div>
+    <div class="body">
+      <p class="thesis">The empire peaks — and ordinary people start getting the vote.</p>
+      <ul class="themes">
+        <li>The <b>largest empire the world has ever seen</b>, over 400 million people</li>
+        <li>Railways and engineering: the <b>Stephensons</b> built the engine, <b>Brunel</b> built everything else</li>
+        <li>Two <b>Reform Acts</b> widen the vote — but still no women, and still property-based</li>
+        <li><b>Irish famine</b>: a million die, a million and a half leave</li>
+      </ul>
+      <dl class="dates">
+        <dt>1832</dt><dd>Reform Act — rotten boroughs abolished</dd>
+        <dt>1837–1901</dt><dd>Queen Victoria</dd>
+        <dt>1846</dt><dd>Corn Laws repealed — free trade</dd>
+        <dt>1851</dt><dd>Great Exhibition, Crystal Palace</dd>
+        <dt>1853–56</dt><dd>Crimean War — Florence Nightingale</dd>
+        <dt>1867</dt><dd>Second Reform Act</dd>
+        <dt>1899–1902</dt><dd>The Boer War</dd>
+      </dl>
+      <p class="hook"><b>Hook:</b> Victoria — <b>queen at 18, reigned almost 64 years</b>. Both numbers get asked.</p>
+    </div>
+  </article>
+
+  <article class="era" style="--era-h:300">
+    <div class="head"><span class="num">06</span><h2>The 20th Century</h2><span class="span">1901 – 1945</span></div>
+    <div class="body">
+      <p class="thesis">Two world wars — and Ireland splits in the middle of them.</p>
+      <ul class="themes">
+        <li><b>WWI</b>: over a million Indians fought for Britain; ends 11am, 11 November 1918</li>
+        <li>Women win the vote in <b>two steps</b>, ten years apart</li>
+        <li>Ireland partitions: <b>six counties</b> stay, the rest becomes the Irish Free State</li>
+        <li><b>WWII</b>: Churchill, Dunkirk, the Battle of Britain won <b>in the air</b>, then the Blitz anyway</li>
+      </ul>
+      <dl class="dates">
+        <dt>1914–18</dt><dd>First World War</dd>
+        <dt>1918</dt><dd>Women over 30 get the vote</dd>
+        <dt>1922</dt><dd>Ireland becomes two countries</dd>
+        <dt>1928</dt><dd>Equal voting age, 21, with men</dd>
+        <dt>1939–45</dt><dd>Second World War</dd>
+        <dt>1940</dt><dd>Battle of Britain — and Churchill becomes PM</dd>
+        <dt>6 Jun 1944</dt><dd>D-Day, Normandy</dd>
+        <dt>8 May 1945</dt><dd>VE Day</dd>
+      </dl>
+      <p class="hook"><b>Hook:</b> <b>1918 over 30, 1928 equal at 21.</b> And Churchill <b>won the war and lost the election</b>, both in 1945.</p>
+    </div>
+  </article>
+
+  <article class="era" style="--era-h:352">
+    <div class="head"><span class="num">07</span><h2>Britain since 1945</h2><span class="span">1945 – today</span></div>
+    <div class="body">
+      <p class="thesis">Build the welfare state, let the empire go, argue about Europe.</p>
+      <ul class="themes">
+        <li><b>Beveridge</b> wrote the report; <b>Bevan</b> built the <b>NHS</b>. Don't swap them</li>
+        <li>Colonies gain independence; Britain recruits workers from the <b>West Indies, India and Pakistan</b></li>
+        <li>The <b>Swinging Sixties</b>: equal pay laws, liberalised social laws, the Beatles</li>
+        <li><b>Devolution</b> and the Good Friday Agreement; then Europe in, and out again</li>
+      </ul>
+      <dl class="dates">
+        <dt>1947</dt><dd>India, Pakistan and Ceylon independent</dd>
+        <dt>1948</dt><dd>NHS created — Aneurin Bevan</dd>
+        <dt>1969</dt><dd>The Troubles begin</dd>
+        <dt>1973</dt><dd>UK joins the EEC</dd>
+        <dt>1979</dt><dd>Thatcher — first woman PM</dd>
+        <dt>1997–98</dt><dd>Devolution, then the Good Friday Agreement</dd>
+        <dt>2016</dt><dd>EU referendum</dd>
+        <dt>2020</dt><dd>UK leaves the EU</dd>
+        <dt>2022</dt><dd>King Charles III</dd>
+      </dl>
+      <p class="hook"><b>Hook:</b> <b>1997 devolution, 1998 Good Friday, 1999 NI Assembly.</b> Three years in a row, in order.</p>
+    </div>
+  </article>
+
+</div>
+
+<footer>
+  <p><b>50 dates and 7 stories</b>, condensed from the 148-event <i>History Timeline</i> — that one is still the place to go for detail. This page is the shape of the chapter; the timeline is the contents.</p>
+  <p>Source: <i>Life in the United Kingdom: A Guide for New Residents</i>, 3rd edition, chapter 3. The 2016/2020 EU dates and King Charles III postdate the handbook; the official test covers them.</p>
+  <p>Prints onto two sides of A4 if you want it on paper.</p>
+  <p>Unofficial study aid, not affiliated with the Home Office. Book your test at <a href="https://www.gov.uk/life-in-the-uk-test">gov.uk/life-in-the-uk-test</a>.</p>
+  <p>Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Free to use and share.</p>
+</footer>
+
+</div>
+</body>
+</html>
