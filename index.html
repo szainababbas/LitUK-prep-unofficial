@@ -85,6 +85,33 @@ button.small{font-size:.82rem;padding:4px 10px}
 .mutedtext{color:var(--muted);font-size:.85rem}
 textarea{width:100%;min-height:120px;font-family:ui-monospace,Consolas,monospace;font-size:.8rem;background:var(--page);color:var(--ink);border:1px solid var(--grid);border-radius:8px;padding:8px}
 .hidden{display:none}
+/* mock exam */
+.modes{display:flex;gap:6px;margin-top:10px}
+.tab{font-size:.86rem;padding:6px 15px;border-radius:99px;background:transparent;color:var(--ink2)}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.timer{font-variant-numeric:tabular-nums;font-weight:600}
+.chip.timer.low{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.examhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px}
+.examhead .flagbtn{text-transform:none;letter-spacing:0}
+.examhead .flagbtn.on{border-color:var(--bad);color:var(--bad)}
+.opt.picked{border-color:var(--accent);background:var(--accent-soft)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin:10px 0}
+.qcell{padding:9px 0;text-align:center;font-size:.82rem;font-variant-numeric:tabular-nums}
+.qcell.answered{background:var(--accent-soft);border-color:var(--accent)}
+.qcell.flagged{border-color:var(--bad);border-width:2px}
+.exam-result{padding:14px 16px;border-radius:12px;margin-bottom:6px}
+.exam-result.pass{background:var(--good-bg);border:1px solid var(--good)}
+.exam-result.fail{background:var(--bad-bg);border:1px solid var(--bad)}
+.exam-result .big{font-size:1.7rem;font-weight:700;line-height:1.2}
+.wrongq{margin:10px 0;padding:12px 14px;border-radius:10px;border:1px solid var(--grid)}
+.wrongq .qt{font-weight:600;margin-bottom:6px}
+.wrongq .yours{color:var(--bad);font-size:.88rem}
+.wrongq .theirs{color:var(--good-text);font-size:.88rem}
+.hist{width:100%;border-collapse:collapse;font-size:.86rem}
+.hist th{font-size:.78rem;color:var(--muted);font-weight:600}
+.hist th,.hist td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid)}
+.hist td.p{color:var(--good-text);font-weight:600}
+.hist td.f{color:var(--bad);font-weight:600}
 footer{margin-top:26px;font-size:.78rem;color:var(--muted);text-align:center}
 </style>
 <style>
@@ -103,15 +130,21 @@ footer{margin-top:26px;font-size:.78rem;color:var(--muted);text-align:center}
   <h1>Life in the UK — Practice</h1>
   <span class="score" id="scoreLine">0/0</span>
   <span class="chip" id="passChip">pass mark 75%</span>
+  <span class="chip timer hidden" id="timerChip">45:00</span>
   <button class="small" id="themeBtn" title="Toggle light/dark">🌓</button>
 </header>
-<div class="toolbar">
+<div class="modes">
+  <button class="tab active" id="modePracticeBtn">Practice</button>
+  <button class="tab" id="modeExamBtn">Mock exam</button>
+</div>
+<div class="toolbar" id="practiceTools">
   <button class="small" id="statsBtn">📊 Stats</button>
   <button class="small" id="finishBtn">🏁 Finish &amp; review</button>
   <button class="small" id="exportClaudeBtn">📤 Export for Claude</button>
   <button class="small" id="dataBtn">⚙️ Data</button>
 </div>
 <div id="quiz"></div>
+<div id="exam" class="hidden"></div>
 <div id="statsPanel" class="panel hidden"></div>
 <div id="finishPanel" class="panel hidden"></div>
 <div id="dataPanel" class="panel hidden">
@@ -2316,6 +2349,203 @@ document.getElementById("resetBtn").onclick=()=>{
     requeue=[];updateHeader();hidePanels();renderQuestion();
   }
 };
+
+/* ---------- mock exam ----------
+   The real test: 24 questions, 45 minutes, pass mark 18/24. No feedback until
+   the end, and you can go back and change an answer before submitting.
+   Deliberately kept apart from practice: exam answers do NOT touch S.qs, so a
+   mock never moves the "mastered" and "still shaky" counts. Exam attempts live
+   in S.exams instead. */
+const EXAM_N=24, EXAM_PASS=18, EXAM_SECS=45*60;
+const examEl=document.getElementById("exam"),
+      quizWrap=document.getElementById("quiz"),
+      practiceTools=document.getElementById("practiceTools"),
+      timerChip=document.getElementById("timerChip"),
+      scoreLine=document.getElementById("scoreLine"),
+      passChip=document.getElementById("passChip"),
+      modePracticeBtn=document.getElementById("modePracticeBtn"),
+      modeExamBtn=document.getElementById("modeExamBtn");
+let exam=null, examTick=null, mode="practice";
+if(!Array.isArray(S.exams))S.exams=[];
+
+function shuffled(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function mmss(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");}
+
+/* 24 distinct questions drawn evenly from the whole bank, no repeated wording.
+   Option order is fixed when the paper is built so going back doesn't reshuffle. */
+function buildExam(){
+  const seen=new Set(),items=[];
+  for(const q of shuffled(QUESTIONS)){
+    const k=q.q.trim().toLowerCase();
+    if(seen.has(k))continue;
+    seen.add(k);
+    items.push({q,order:shuffled(q.o.map((_,i)=>i)),pick:null,flag:false});
+    if(items.length===EXAM_N)break;
+  }
+  return {items,i:0,started:Date.now(),endsAt:Date.now()+EXAM_SECS*1000,view:"paper",done:false};
+}
+
+function startTimer(){
+  stopTimer();
+  timerChip.classList.remove("hidden");
+  const beat=()=>{
+    if(!exam||exam.done)return stopTimer();
+    const left=(exam.endsAt-Date.now())/1000;
+    timerChip.textContent=mmss(left);
+    timerChip.classList.toggle("low",left<=300);
+    if(left<=0){stopTimer();submitExam(true);}
+  };
+  beat();examTick=setInterval(beat,1000);
+}
+function stopTimer(){if(examTick){clearInterval(examTick);examTick=null;}}
+
+function renderExam(){
+  if(!exam)return renderExamStart();
+  if(exam.done)return;
+  if(exam.view==="review")return renderExamReview();
+  const it=exam.items[exam.i],q=it.q,keys=["A","B","C","D"];
+  examEl.innerHTML=`<div class="card">
+    <div class="examhead">
+      <span>Question ${exam.i+1} of ${EXAM_N} · Chapter ${q.c} — ${esc(CH_NAMES[q.c])}</span>
+      <button class="small flagbtn ${it.flag?"on":""}" id="flagBtn">${it.flag?"🚩 Flagged":"⚑ Flag"}</button>
+    </div>
+    <p class="qtext">${esc(q.q)}</p>
+    <div class="opts">${it.order.map((oi,k)=>
+      `<button class="opt ${it.pick===oi?"picked":""}" data-i="${oi}"><span class="key">${keys[k]}</span><span>${esc(q.o[oi])}</span></button>`).join("")}
+    </div>
+    <div class="nextrow" style="justify-content:space-between">
+      <button class="small" id="prevBtn" ${exam.i===0?"disabled":""}>← Back</button>
+      <span>
+        <button class="small" id="reviewBtn">Review answers</button>
+        <button class="primary" id="nextExamBtn">${exam.i===EXAM_N-1?"Finish →":"Next →"}</button>
+      </span>
+    </div>
+  </div>`;
+  examEl.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    it.pick=parseInt(b.dataset.i,10);
+    examEl.querySelectorAll(".opt").forEach(x=>x.classList.toggle("picked",parseInt(x.dataset.i,10)===it.pick));
+  });
+  document.getElementById("flagBtn").onclick=()=>{it.flag=!it.flag;renderExam();};
+  document.getElementById("prevBtn").onclick=()=>{if(exam.i>0){exam.i--;renderExam();window.scrollTo(0,0);}};
+  document.getElementById("reviewBtn").onclick=()=>{exam.view="review";renderExam();window.scrollTo(0,0);};
+  document.getElementById("nextExamBtn").onclick=()=>{
+    if(exam.i===EXAM_N-1){exam.view="review";}else{exam.i++;}
+    renderExam();window.scrollTo(0,0);
+  };
+}
+
+function renderExamReview(){
+  const unanswered=exam.items.filter(it=>it.pick===null).length,
+        flagged=exam.items.filter(it=>it.flag).length;
+  examEl.innerHTML=`<div class="card">
+    <h2 style="font-size:1rem;margin:0 0 4px">Before you submit</h2>
+    <p class="mutedtext">${unanswered?unanswered+" question"+(unanswered>1?"s":"")+" still blank. A blank counts as wrong.":"All 24 answered."}${flagged?" "+flagged+" flagged for another look.":""} Tap a number to go back to it.</p>
+    <div class="qgrid">${exam.items.map((it,k)=>
+      `<button class="qcell ${it.pick!==null?"answered":""} ${it.flag?"flagged":""}" data-k="${k}">${k+1}</button>`).join("")}</div>
+    <div class="nextrow" style="justify-content:space-between">
+      <button class="small" id="backToPaperBtn">← Back to questions</button>
+      <button class="primary" id="submitExamBtn">Submit exam</button>
+    </div>
+  </div>`;
+  examEl.querySelectorAll(".qcell").forEach(b=>b.onclick=()=>{
+    exam.i=parseInt(b.dataset.k,10);exam.view="paper";renderExam();window.scrollTo(0,0);
+  });
+  document.getElementById("backToPaperBtn").onclick=()=>{exam.view="paper";renderExam();window.scrollTo(0,0);};
+  document.getElementById("submitExamBtn").onclick=()=>{
+    if(unanswered&&!confirm(unanswered+" question"+(unanswered>1?"s are":" is")+" still blank and will be marked wrong. Submit anyway?"))return;
+    submitExam(false);
+  };
+}
+
+function submitExam(ranOut){
+  stopTimer();
+  exam.done=true;
+  const secs=Math.round((Date.now()-exam.started)/1000);
+  const correct=exam.items.filter(it=>it.pick===it.q.a);
+  const wrong=exam.items.filter(it=>it.pick!==it.q.a);
+  const c=correct.length,passed=c>=EXAM_PASS;
+  S.exams.push({d:new Date().toISOString().slice(0,10),n:EXAM_N,c,pass:passed,
+    secs:Math.min(secs,EXAM_SECS),ranOut:!!ranOut,wrong:wrong.map(it=>it.q.id)});
+  if(S.exams.length>100)S.exams=S.exams.slice(-100);
+  save();
+  const perCh={};
+  for(const it of exam.items){const o=perCh[it.q.c]||(perCh[it.q.c]={n:0,c:0});o.n++;if(it.pick===it.q.a)o.c++;}
+  const done=S.exams.length,passes=S.exams.filter(e=>e.pass).length;
+  examEl.innerHTML=`<div class="panel">
+    <div class="exam-result ${passed?"pass":"fail"}">
+      <div class="big">${passed?"✅ Pass":"❌ Fail"} — ${c}/${EXAM_N}</div>
+      <div>${passed?"That is at or above the real pass mark of 18/24.":"You needed "+EXAM_PASS+"/"+EXAM_N+" to pass, so you were "+(EXAM_PASS-c)+" short."}</div>
+    </div>
+    <p class="mutedtext">${ranOut?"Time ran out and the paper was submitted as it stood. ":""}Time taken ${mmss(secs)} of 45:00. You have now passed <b>${passes} of ${done}</b> mock${done>1?"s":""}.</p>
+    <h3>This paper by chapter</h3>
+    ${[1,2,3,4,5].map(ch=>{const o=perCh[ch];return o?bar(CH_NAMES[ch],o.c,o.n):"";}).join("")}
+    <h3>${wrong.length?"What you got wrong ("+wrong.length+")":"Nothing wrong — a clean paper"}</h3>
+    ${wrong.map(it=>`<div class="wrongq">
+        <div class="qt">${esc(it.q.q)}</div>
+        <div class="yours">Your answer: ${it.pick===null?"left blank":esc(it.q.o[it.pick])}</div>
+        <div class="theirs">Correct answer: ${esc(it.q.o[it.q.a])}</div>
+        <div style="margin-top:6px">${esc(it.q.e)}</div>
+        ${it.q.tip?`<div class="tipbox" style="margin-top:8px"><b>How to remember it:</b> ${esc(it.q.tip)}</div>`:""}
+        <div class="mutedtext" style="margin-top:6px">Chapter ${it.q.c} — ${esc(CH_NOTES[it.q.c])}, ${esc(it.q.t)}</div>
+      </div>`).join("")}
+    <div class="nextrow" style="justify-content:flex-start">
+      <button class="primary" id="againExamBtn">Another mock →</button>
+      <button class="small" id="histBtn">📈 My mock history</button>
+      <button class="small" id="toPracticeBtn">Back to practice</button>
+    </div>
+  </div>`;
+  document.getElementById("againExamBtn").onclick=()=>{exam=buildExam();startTimer();renderExam();window.scrollTo(0,0);};
+  document.getElementById("histBtn").onclick=()=>{exam=null;stopTimer();timerChip.classList.add("hidden");renderExamStart();window.scrollTo(0,0);};
+  document.getElementById("toPracticeBtn").onclick=()=>{exam=null;setMode("practice");};
+  timerChip.classList.add("hidden");
+  window.scrollTo(0,0);
+}
+
+function renderExamStart(){
+  const done=S.exams.length,passes=S.exams.filter(e=>e.pass).length;
+  const best=done?Math.max(...S.exams.map(e=>e.c)):0;
+  const avg=done?Math.round(10*S.exams.reduce((a,e)=>a+e.c,0)/done)/10:0;
+  const recent20=S.exams.slice(-20).reverse();
+  examEl.innerHTML=`<div class="card">
+    <h2 style="font-size:1.05rem;margin:0 0 6px">Mock exam</h2>
+    <p class="mutedtext">24 questions in 45 minutes, drawn at random from all ${QUESTIONS.length} in the bank. Pass mark 18/24, same as the real test. No answers or explanations until you submit, and you can go back and change anything before then. Mocks are scored on their own and don't affect your practice stats.</p>
+    <div class="nextrow" style="justify-content:flex-start"><button class="primary" id="startExamBtn">Start the 45-minute clock →</button></div>
+  </div>
+  ${done?`<div class="panel">
+    <h2>Your mocks</h2>
+    <div class="statgrid">
+      <div class="stat"><div class="v">${passes}/${done}</div><div class="l">mocks passed</div></div>
+      <div class="stat"><div class="v">${best}/24</div><div class="l">best score</div></div>
+      <div class="stat"><div class="v">${avg}</div><div class="l">average score</div></div>
+    </div>
+    <table class="hist"><tr><th>Date</th><th>Score</th><th>Time</th><th>Result</th></tr>
+    ${recent20.map(e=>`<tr><td>${esc(e.d)}</td><td>${e.c}/${e.n}</td><td>${mmss(e.secs)}${e.ranOut?" ⏰":""}</td>
+      <td class="${e.pass?"p":"f"}">${e.pass?"Pass":"Fail"}</td></tr>`).join("")}</table>
+    ${done>20?`<p class="mutedtext">Showing the last 20 of ${done}.</p>`:""}
+  </div>`:""}`;
+  document.getElementById("startExamBtn").onclick=()=>{exam=buildExam();startTimer();renderExam();window.scrollTo(0,0);};
+}
+
+function setMode(m){
+  if(mode==="exam"&&m==="practice"&&exam&&!exam.done&&
+     !confirm("You're part way through a mock exam. Leaving now throws the paper away. Leave it?"))return;
+  mode=m;
+  const isExam=m==="exam";
+  if(!isExam){exam=null;stopTimer();timerChip.classList.add("hidden");}
+  modeExamBtn.classList.toggle("active",isExam);
+  modePracticeBtn.classList.toggle("active",!isExam);
+  examEl.classList.toggle("hidden",!isExam);
+  quizWrap.classList.toggle("hidden",isExam);
+  practiceTools.classList.toggle("hidden",isExam);
+  scoreLine.classList.toggle("hidden",isExam);
+  passChip.classList.toggle("hidden",isExam);
+  hidePanels();
+  if(isExam)renderExamStart();
+  window.scrollTo(0,0);
+}
+modePracticeBtn.onclick=()=>setMode("practice");
+modeExamBtn.onclick=()=>setMode("exam");
+addEventListener("beforeunload",e=>{if(exam&&!exam.done){e.preventDefault();e.returnValue="";}});
 
 /* ---------- go ---------- */
 updateHeader();
