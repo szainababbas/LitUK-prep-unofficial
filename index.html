@@ -2339,6 +2339,15 @@ document.getElementById("importStatsBtn").onclick=()=>{
       else{mine.r+=s.r;mine.w+=s.w;mine.streak=Math.max(mine.streak,s.streak);}
     }
     if(Array.isArray(inc.sessions))S.sessions=S.sessions.concat(inc.sessions).slice(-200);
+    // mock exams come across too, de-duplicated on date + score + time so
+    // importing the same export twice doesn't inflate the pass count
+    if(Array.isArray(inc.exams)){
+      if(!Array.isArray(S.exams))S.exams=[];
+      const seen=new Set(S.exams.map(e=>e.d+"|"+e.c+"|"+e.secs));
+      for(const e of inc.exams){const k=e.d+"|"+e.c+"|"+e.secs;if(!seen.has(k)){seen.add(k);S.exams.push(e);}}
+      S.exams.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+      if(S.exams.length>100)S.exams=S.exams.slice(-100);
+    }
     save();alert("Imported and merged.");
   }catch(e){alert("That doesn't look like a valid export.");}
 };
